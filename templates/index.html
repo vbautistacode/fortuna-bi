@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pt" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Proficio Fortuna | BI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.36.0/tabler-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        [data-bs-theme="dark"] body { background-color: #0d1117; color: #c9d1d9; }
+        [data-bs-theme="dark"] .navbar-custom, [data-bs-theme="dark"] .sidebar-custom { background-color: #161b22 !important; border-color: #30363d !important; }
+        [data-bs-theme="dark"] .card { background-color: #161b22; border: 1px solid #30363d; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        [data-bs-theme="dark"] .linha-destaque { background-color: #1f2937 !important; }
+        [data-bs-theme="dark"] .linha-total { background-color: #374151 !important; color: #fff !important; }
+        [data-bs-theme="dark"] .linha-percentual { color: #38bdf8; background-color: #111827 !important; }
+        [data-bs-theme="dark"] .coluna-acumulada { background-color: #1f2937; border-left: 2px solid #30363d; }
+        [data-bs-theme="dark"] .nav-link { color: #8b949e; }
+        [data-bs-theme="dark"] .nav-link:hover, [data-bs-theme="dark"] .nav-link.active { background-color: #21262d; color: #f0f6fc !important; }
+
+        [data-bs-theme="light"] body { background-color: #f8fafc; color: #1e293b; }
+        [data-bs-theme="light"] .navbar-custom, [data-bs-theme="light"] .sidebar-custom { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
+        [data-bs-theme="light"] .card { background-color: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        [data-bs-theme="light"] .linha-destaque { background-color: #f1f5f9 !important; }
+        [data-bs-theme="light"] .linha-total { background-color: #e2e8f0 !important; color: #0f172a !important; }
+        [data-bs-theme="light"] .linha-percentual { color: #0284c7; background-color: #f8fafc !important; }
+        [data-bs-theme="light"] .coluna-acumulada { background-color: #f1f5f9; border-left: 2px solid #cbd5e1; }
+        [data-bs-theme="light"] .nav-link { color: #64748b; }
+        [data-bs-theme="light"] .nav-link:hover, [data-bs-theme="light"] .nav-link.active { background-color: #e2e8f0; color: #0f172a !important; }
+
+        .card-accent-purple { border-left: 4px solid #8b5cf6; }
+        .card-accent-green { border-left: 4px solid #10b981; }
+        .card-accent-yellow { border-left: 4px solid #f59e0b; }
+        .card-accent-blue { border-left: 4px solid #3b82f6; }
+        .negativo { color: #d63939 !important; font-weight: bold; }
+        .nav-link { border-radius: 6px; margin-bottom: 4px; }
+        .nav-link-premium { color: #f59e0b !important; font-weight: 500; }
+        /* Força o isolamento total das abas, garantindo que apenas a ativa seja exibida */
+        .tab-content > .tab-pane {
+            display: none !important;
+        }
+        .tab-content > .tab-pane.active {
+            display: block !important;
+        }
+    </style>
+</head>
+<body class="layout-fluid">
+    <div class="page">
+        
+        <!-- HEADER TOP -->
+        <header class="navbar navbar-expand-md d-print-none border-bottom navbar-custom">
+            <div class="container-fluid">
+                <h1 class="navbar-brand d-flex align-items-center gap-2 m-0 fs-3">
+                    <i class="ti ti-chart-pie-filled text-purple"></i>
+                    Proficio Fortuna <span class="text-muted fs-5 ms-2">| Inteligência de Negócios</span>
+                </h1>
+                <div class="navbar-nav flex-row order-md-last align-items-center gap-3">
+                    <button id="btn-theme-toggle" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" title="Alternar Tema">
+                        <i id="theme-icon" class="ti ti-sun"></i> <span id="theme-text">Modo Claro</span>
+                    </button>
+                    <span class="badge bg-green-lt">Plano Completo (Ativo)</span>
+                    
+                    <div class="d-flex align-items-center gap-2 border-start ps-3 border-secondary">
+                        <span class="avatar avatar-sm rounded-circle bg-purple text-white">VF</span>
+                        <div class="d-none d-xl-block text-start">
+                            <div class="fw-bold">Vitor Ferreira</div>
+                            <div class="text-muted fs-10">CFO Consultant</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- LAYOUT COM SIDEBAR E CONTEÚDO -->
+        <div class="page-wrapper">
+            <div class="page-body mt-0">
+                <div class="container-fluid p-0">
+                    <div class="row g-0">
+                        
+                        <!-- SIDEBAR MENU (Esquerda) -->
+                        <div class="col-md-2 border-end p-3 sidebar-custom" style="min-height: calc(100vh - 60px);">
+                            <div class="mb-3">
+                                <h4 class="text-muted text-uppercase fs-9 fw-bold mb-2 px-2">Diagnóstico Free</h4>
+                                <ul class="nav nav-pills nav-vertical" data-bs-toggle="tabs">
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-kpis" class="nav-link active" data-bs-toggle="tab">
+                                            <i class="ti ti-dashboard nav-link-icon"></i> Dashboard
+                                        </a>
+                                    </li>
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-dre" class="nav-link" data-bs-toggle="tab">
+                                            <i class="ti ti-report-money nav-link-icon"></i> DRE & Caixa
+                                        </a>
+                                    </li>
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-analise" class="nav-link" data-bs-toggle="tab">
+                                            <i class="ti ti-brain nav-link-icon text-info"></i> Análise CFO <span class="badge bg-info-lt ms-auto">IA</span>
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <h4 class="text-muted text-uppercase fs-9 fw-bold mt-4 mb-2 px-2">Módulos Premium <i class="ti ti-star text-warning"></i></h4>
+                                <ul class="nav nav-pills nav-vertical" data-bs-toggle="tabs">
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-m1" class="nav-link nav-link-premium" data-bs-toggle="tab">
+                                            <i class="ti ti-users nav-link-icon"></i> M1. Comercial & Setores
+                                        </a>
+                                    </li>
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-m2" class="nav-link nav-link-premium" data-bs-toggle="tab">
+                                            <i class="ti ti-file-invoice nav-link-icon"></i> M2. Auditoria de Custos
+                                        </a>
+                                    </li>
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-m3" class="nav-link nav-link-premium" data-bs-toggle="tab">
+                                            <i class="ti ti-chart-arcs nav-link-icon"></i> M3.KPIs & OKRs
+                                        </a>
+                                    </li>
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-m4" class="nav-link nav-link-premium" data-bs-toggle="tab">
+                                            <i class="ti ti-stethoscope nav-link-icon"></i> M4. Produtividade Vet
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- CONTEÚDO CENTRAL (Direita) -->
+                        <div class="col-md-10 p-4">
+                            
+                            <!-- Upload de Dados -->
+                            <form action="/" method="POST" enctype="multipart/form-data" class="card mb-4">
+                                <div class="card-body py-3">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-8 d-flex align-items-center gap-3">
+                                            <div class="avatar bg-purple-lt"><i class="ti ti-upload"></i></div>
+                                            <div class="w-100">
+                                                <label class="form-label mb-1">Importar Base Transacional Master (.xlsx)</label>
+                                                <input type="file" class="form-control form-control-sm" name="arquivo_dados" accept=".xlsx" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <button type="submit" class="btn btn-purple w-100 mt-3 mt-md-0 text-white" style="background-color: #8b5cf6;">Atualizar BI</button>
+                                        </div>
+                                    </div>
+                                    {% if erro %}
+                                        <div class="alert alert-danger mt-3 mb-0 py-2">{{ erro }}</div>
+                                    {% endif %}
+                                </div>
+                            </form>
+
+                            {% if resultados %}
+                            <div class="tab-content">
+                                
+                                <!-- ========================================== -->
+                                <!-- DASHBOARD EXECUTIVO (LAYOUT DINÂMICO)      -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade active show" id="tabs-kpis">
+                                    
+                                    <!-- Cabeçalho e Filtros -->
+                                    <div class="d-flex align-items-center justify-content-between mb-4">
+                                        <h2 class="page-title m-0">Dashboard</h2>
+                                        <div class="d-flex gap-2 d-none d-md-flex">
+                                            <select class="form-select form-select-sm">
+                                                <option>Todos os Períodos</option>
+                                            </select>
+                                            <select class="form-select form-select-sm">
+                                                <option>Todas as Clínicas</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- LINHA 1: Gráficos de Área e Colunas -->
+                                    <div class="row row-deck row-cards mb-4">
+                                        
+                                        <!-- Gráfico da Esquerda: Área com Gradiente -->
+                                        <div class="col-lg-7">
+                                            <div class="card shadow-sm" style="border-radius: 12px;">
+                                                <div class="card-body pb-0">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <div>
+                                                            <div class="fw-bold fs-3 mb-1">Evolução Receita vs EBITDA</div>
+                                                            <div class="h1 mb-0 {% if resultados.kpis.margem_ebitda < 0 %}text-danger{% else %}text-green{% endif %}">
+                                                                {% if resultados.kpis.margem_ebitda > 0 %}+{% endif %}{{ "{:,.2f}".format(resultados.kpis.margem_ebitda).replace('.',',') }}%
+                                                            </div>
+                                                            <div class="text-muted fs-5 mt-1"><i class="ti ti-trending-up"></i> Margem Média Acumulada</div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="chart-area-gradient" style="min-height: 280px;"
+                                                         data-meses='{{ resultados.meses_originais | tojson | safe }}'
+                                                         data-receita='{{ resultados.grafico_receita | tojson | safe }}'
+                                                         data-ebitda='{{ resultados.grafico_ebitda | tojson | safe }}'>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Gráfico da Direita: Colunas Duplas -->
+                                        <div class="col-lg-5">
+                                            <div class="card shadow-sm" style="border-radius: 12px;">
+                                                <div class="card-body pb-0">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <div>
+                                                            <div class="fw-bold fs-3 mb-1">Faturamento Gerado</div>
+                                                            <div class="h1 mb-0">
+                                                                R$ {{ "{:,.2f}".format(resultados.kpis.receita_total).replace(',','X').replace('.',',').replace('X','.') }}
+                                                            </div>
+                                                            <div class="text-muted fs-5 mt-1">Acumulado do Período</div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="chart-bar-columns" style="min-height: 280px;"
+                                                         data-meses='{{ resultados.meses_originais | tojson | safe }}'
+                                                         data-receita='{{ resultados.grafico_receita | tojson | safe }}'
+                                                         data-ebitda='{{ resultados.grafico_ebitda | tojson | safe }}'>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- LINHA 2: Tabela de Dados Inferior -->
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="card shadow-sm" style="border-radius: 12px;">
+                                                <div class="card-header border-bottom-0 pb-1">
+                                                    <h3 class="card-title fw-bold">Detalhamento de Faturamento e Margens</h3>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-vcenter table-borderless mb-0">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-muted border-bottom">Indicador</th>
+                                                                {% for mes in resultados.meses %}
+                                                                    <th class="text-end text-muted border-bottom">{{ mes }}</th>
+                                                                {% endfor %}
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% set linhas_destaque = ['RECEITA LÍQUIDA', 'Margem Bruta (%)', 'EBITDA', 'Margem EBITDA (%)', 'LUCRO LÍQUIDO'] %}
+                                                            {% for linha, valores in resultados.dre.items() %}
+                                                                {% if linha in linhas_destaque %}
+                                                                <tr class="border-bottom">
+                                                                    <td class="fw-bold">{{ linha }}</td>
+                                                                    {% for val in valores %}
+                                                                        <td class="text-end">
+                                                                            {% if '%' in linha %}
+                                                                                <span class="{% if val < 0 %}text-danger{% elif val > 0 %}text-green{% endif %}">
+                                                                                    {{ "{:,.1f}".format(val).replace('.', ',') }}%
+                                                                                </span>
+                                                                            {% else %}
+                                                                                R$ {{ "{:,.0f}".format(val).replace(',','X').replace('.',',').replace('X','.') }}
+                                                                            {% endif %}
+                                                                        </td>
+                                                                    {% endfor %}
+                                                                </tr>
+                                                                {% endif %}
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- DRE & FLUXO DE CAIXA (ISOLADO)             -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade" id="tabs-dre">
+                                    <h2 class="page-title mb-4">Demonstrativo de Resultados e Caixa</h2>
+                                    
+                                    <h3 class="card-title mb-3">DRE Consolidada</h3>
+                                    <div class="card mb-4">
+                                        <div class="table-responsive">
+                                            <table class="table table-vcenter table-sm card-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Categoria / Indicador</th>
+                                                        {% for mes in resultados.meses %}
+                                                            <th class="text-end">{{ mes }}</th>
+                                                        {% endfor %}
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for linha, valores in resultados.dre.items() %}
+                                                    <tr class="{% if linha.isupper() %}linha-destaque{% endif %} {% if linha == 'LUCRO LÍQUIDO' %}linha-total{% endif %} {% if '%' in linha %}linha-percentual{% endif %}">
+                                                        <td>{{ linha }}</td>
+                                                        {% for val in valores %}
+                                                            <td class="text-end">
+                                                                {% if '%' in linha %}
+                                                                    {{ "{:,.1f}".format(val).replace('.', ',') }}%
+                                                                {% else %}
+                                                                    R$ {{ "{:,.2f}".format(val).replace(',','X').replace('.',',').replace('X','.') }}
+                                                                {% endif %}
+                                                            </td>
+                                                        {% endfor %}
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <h3 class="card-title mb-3">Fluxo de Caixa Mensal</h3>
+                                    <div class="card mb-4">
+                                        <div class="table-responsive">
+                                            <table class="table table-vcenter table-sm card-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Movimentação</th>
+                                                        {% for mes in resultados.meses %}
+                                                            <th class="text-end">{{ mes }}</th>
+                                                        {% endfor %}
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for linha, valores in resultados.fc.items() %}
+                                                    <tr class="{% if 'FINAL' in linha %}linha-total{% endif %}">
+                                                        <td>{{ linha }}</td>
+                                                        {% for val in valores %}
+                                                            <td class="text-end">
+                                                                R$ {{ "{:,.2f}".format(val).replace(',','X').replace('.',',').replace('X','.') }}
+                                                            </td>
+                                                        {% endfor %}
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- ANÁLISE CFO (IA) (ISOLADO)                 -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade" id="tabs-analise">
+                                    <h2 class="page-title mb-3"><i class="ti ti-brain text-info me-2"></i> Diagnóstico Inteligente (CFO Virtual)</h2>
+                                    <p class="text-muted mb-4">Análise automatizada dos pontos fortes e gargalos críticos com base nas métricas da sua clínica.</p>
+                                    
+                                    <div class="row row-cards">
+                                        {% for item in resultados.insights %}
+                                        <div class="col-md-6">
+                                            <div class="card border-start border-{{ item.tipo }} border-3 shadow-sm">
+                                                <div class="card-body">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <span class="badge bg-{{ item.tipo }}-lt me-2">Insight</span>
+                                                        <h3 class="card-title m-0 text-{{ item.tipo }}">{{ item.titulo }}</h3>
+                                                    </div>
+                                                    <p class="text-muted mb-0">{{ item.descricao }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- MÓDULO 1 (ISOLADO - VISÃO MENSAL)          -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade" id="tabs-m1">
+                                    <h2 class="page-title mb-4"><i class="ti ti-users text-warning me-2"></i> M1. Comercial, Clientes & Setores</h2>
+                                    
+                                    <div class="row row-deck row-cards mb-4">
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="subheader">Churn Rate</div>
+                                                    <div class="h2 mb-0 mt-2 text-warning">{{ "{:,.1f}".format(resultados.comercial.churn_rate).replace('.',',') }}%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="subheader">LTV Médio</div>
+                                                    <div class="h2 mb-0 mt-2">R$ {{ "{:,.2f}".format(resultados.comercial.ltv_medio).replace(',','X').replace('.',',').replace('X','.') }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="subheader">Inadimplência</div>
+                                                    <div class="h2 mb-0 mt-2 text-danger">{{ "{:,.1f}".format(resultados.comercial.inadimplencia).replace('.',',') }}%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="subheader">Base Clientes Ativos</div>
+                                                    <div class="h2 mb-0 mt-2">{{ resultados.comercial.clientes_ativos }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <h3 class="card-title mb-3">Receita por Setor (Evolução Mensal & Revenue Take)</h3>
+                                    <div class="card mb-4">
+                                        <div class="table-responsive">
+                                            <table class="table table-vcenter table-sm card-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Setor / Unidade de Negócio</th>
+                                                        <!-- Colunas dinâmicas de meses -->
+                                                        {% for mes in resultados.meses %}
+                                                            <th class="text-end">{{ mes }}</th>
+                                                        {% endfor %}
+                                                        <th class="text-end">Receita Total</th>
+                                                        <th class="text-end">Part. %</th>
+                                                        <th style="width: 20%;">Proporção Visual</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for row in resultados.setores %}
+                                                    <tr>
+                                                        <td class="fw-bold">{{ row.Setor }}</td>
+                                                        
+                                                        <!-- Valores mensais iterados dinamicamente -->
+                                                        {% if row.valores_mensais %}
+                                                            {% for val in row.valores_mensais %}
+                                                                <td class="text-end">R$ {{ "{:,.2f}".format(val).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                            {% endfor %}
+                                                        {% else %}
+                                                            {% for mes in resultados.meses %}
+                                                                <td class="text-end text-muted">-</td>
+                                                            {% endfor %}
+                                                        {% endif %}
+
+                                                        <td class="text-end fw-bold">R$ {{ "{:,.2f}".format(row.Receita).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        <td class="text-end fw-bold text-info">{{ "{:,.1f}".format(row.Percentual).replace('.',',') }}%</td>
+                                                        <td>
+                                                            <div class="progress progress-sm">
+                                                                <div class="progress-bar bg-purple" style="width: var(--w);" data-width="{{ row.Percentual_CSS }}" role="progressbar"></div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- MÓDULO 2 (ISOLADO - AUDITORIA DE CUSTOS)   -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade" id="tabs-m2">
+                                    <h2 class="page-title mb-4"><i class="ti ti-file-invoice text-warning me-2"></i> M2. Auditoria Avançada de Custos</h2>
+                                    <p class="text-muted mb-4">Auditoria detalhada dos ofensores de margem: acompanhe o comportamento histórico dos Custos Variáveis (COGS) e Fixos Operacionais (SG&A) frente à receita.</p>
+                                    
+                                    <!-- KPIs Resumo -->
+                                    <div class="row row-cards mb-4">
+                                        <div class="col-md-6">
+                                            <div class="card p-4 card-accent-orange">
+                                                <h3 class="card-title text-orange mb-3">Comprometimento de Custos Variáveis (COGS)</h3>
+                                                <div class="h1 mb-2">{{ "{:,.1f}".format(resultados.kpis.ineficiencia_cogs).replace('.',',') }}%</div>
+                                                <p class="text-muted fs-11">Percentual consumido da Receita Líquida com CPV, insumos, medicamentos e laboratórios (Recomendado: máximo de 40%).</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card p-4 card-accent-blue">
+                                                <h3 class="card-title text-blue mb-3">Burn Rate Operacional (SG&A)</h3>
+                                                <div class="h1 mb-2">R$ {{ "{:,.2f}".format(resultados.kpis.burn_rate).replace(',','X').replace('.',',').replace('X','.') }}</div>
+                                                <p class="text-muted fs-11">Média mensal de queima de caixa com despesas administrativas, pessoal, aluguel e estrutura fixa.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tabela de Evolução Mensal dos Custos -->
+                                    <h3 class="card-title mb-3">Evolução Mensal de Ofensores (COGS vs SG&A)</h3>
+                                    <div class="card mb-4">
+                                        <div class="table-responsive">
+                                            <table class="table table-vcenter table-sm card-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Mês de Competência</th>
+                                                        <th class="text-end">Receita Líquida</th>
+                                                        <th class="text-end text-orange">COGS (R$)</th>
+                                                        <th class="text-end text-orange">COGS (%)</th>
+                                                        <th class="text-end text-blue">SG&A (R$)</th>
+                                                        <th class="text-end text-blue">SG&A (%)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for i in range(resultados.meses | length) %}
+                                                    <tr class="{% if resultados.meses[i] == 'ACUMULADO' %}linha-total{% endif %}">
+                                                        <td class="fw-bold">{{ resultados.meses[i] }}</td>
+                                                        <td class="text-end">R$ {{ "{:,.2f}".format(resultados.dre['RECEITA LÍQUIDA'][i]).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        
+                                                        <!-- Dados COGS -->
+                                                        <td class="text-end">R$ {{ "{:,.2f}".format(resultados.dre['Custos Variáveis (COGS)'][i] | abs).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        <td class="text-end fw-bold text-orange">{{ "{:,.1f}".format(resultados.dre['COGS (% da Receita)'][i]).replace('.',',') }}%</td>
+                                                        
+                                                        <!-- Dados SG&A -->
+                                                        <td class="text-end">R$ {{ "{:,.2f}".format(resultados.dre['Despesas Operacionais (SG&A)'][i] | abs).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        <td class="text-end fw-bold text-blue">{{ "{:,.1f}".format(resultados.dre['SG&A (% da Receita)'][i]).replace('.',',') }}%</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- MÓDULO 3: CREEV & VALUATION                -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade" id="tabs-m3">
+                                    <h2 class="page-title mb-4">
+                                        <i class="ti ti-chart-arcs text-warning me-2"></i> 
+                                        M3. Indicadores de CREEV<span class="text-muted fs-5 fw-normal"> (Crescimento, Rentabilidade, Eficiência, Endividamento e Valuation)</span>
+                                    </h2>
+                                    
+                                    <!-- Linha 1: Crescimento, Rentabilidad e Endividamento -->
+                                    <div class="row row-deck row-cards mb-3">
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center card-accent-purple">
+                                                <div class="subheader mb-1">Crescimento (CAGR)</div>
+                                                <div class="h2 text-purple mb-0">{{ "{:,.2f}".format(resultados.kpis.cagr).replace('.',',') }}%</div>
+                                                <span class="text-muted fs-10 mt-1">Taxa de Crescimento Anual</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center card-accent-green">
+                                                <div class="subheader mb-1">Rentabilidade (ROI)</div>
+                                                <div class="h2 mb-0 mt-2 {% if resultados.kpis.roi < 0 %}negativo{% else %}text-green{% endif %}">
+                                                    {{ "{:,.2f}".format(resultados.kpis.roi).replace('.',',') }}%
+                                                </div>
+                                                <span class="text-muted fs-10 mt-1">Retorno sobre Investimento</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center card-accent-yellow">
+                                                <div class="subheader mb-1">Endividamento (Dívida / EBITDA)</div>
+                                                <div class="h2 text-warning mb-0">{{ "{:,.2f}".format(resultados.kpis.divida_ebitda).replace('.',',') }}x</div>
+                                                <span class="text-muted fs-10 mt-1">Alavancagem Financeira</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center card-accent-blue">
+                                                <div class="subheader mb-1">Valuation (EV / EBITDA)</div>
+                                                <div class="h2 text-blue mb-0">6.5x</div>
+                                                <span class="text-muted fs-10 mt-1">Múltiplo de Mercado Est.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Linha 2: Margens de Eficiência e OKRs Veterinários -->
+                                    <div class="row row-deck row-cards mb-4">
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center">
+                                                <div class="subheader mb-1">Eficiência (Margem Bruta)</div>
+                                                <div class="h2 text-blue mb-0">{{ "{:,.1f}".format(resultados.kpis.margem_bruta).replace('.',',') }}%</div>
+                                                <span class="text-muted fs-10 mt-1">Retorno pós-CPV</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center">
+                                                <div class="subheader mb-1">Rentabilidade (Margem Líq.)</div>
+                                                <div class="h2 mb-0 mt-2 {% if resultados.kpis.margem_liquida < 0 %}negativo{% else %}text-green{% endif %}">
+                                                    {{ "{:,.1f}".format(resultados.kpis.margem_liquida).replace('.',',') }}%
+                                                </div>
+                                                <span class="text-muted fs-10 mt-1">Sobra Líquida Acumulada</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center">
+                                                <div class="subheader mb-1">OKR: Receita / Visita</div>
+                                                <div class="h2 text-purple mb-0">R$ {{ "{:,.2f}".format(resultados.kpis.receita_visita).replace(',','X').replace('.',',').replace('X','.') }}</div>
+                                                <span class="text-muted fs-10 mt-1">Ticket médio por atendimento</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card p-3 text-center">
+                                                <div class="subheader mb-1">OKR: Margem / Serviço</div>
+                                                <div class="h2 text-green mb-0">R$ {{ "{:,.2f}".format(resultados.kpis.margem_servico).replace(',','X').replace('.',',').replace('X','.') }}</div>
+                                                <span class="text-muted fs-10 mt-1">Retorno unitário por procedimento</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- MÓDULO 4 (ISOLADO - VISÃO MENSAL E ACUMULADA) -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade" id="tabs-m4">
+                                    <h2 class="page-title mb-4"><i class="ti ti-stethoscope text-warning me-2"></i> M4. Produtividade & Eficiência da Equipe Clínica</h2>
+                                    <p class="text-muted mb-4">Acompanhe a evolução de metas mês a mês e o custo percentual das comissões pagas frente à receita gerada por cada profissional.</p>
+                                    
+                                    <!-- TABELA 1: Evolução Mensal -->
+                                    <h3 class="card-title mb-3">Evolução Mensal (Realizado vs Meta)</h3>
+                                    <div class="card mb-4">
+                                        <div class="table-responsive">
+                                            <table class="table table-vcenter table-sm card-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Veterinário(a)</th>
+                                                        {% for mes in resultados.meses %}
+                                                            <th class="text-end">Realizado ({{ mes }})</th>
+                                                            <th class="text-end">Ating. %</th>
+                                                        {% endfor %}
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for v in resultados.vets_mensal %}
+                                                    <tr>
+                                                        <td class="fw-bold">{{ v.Veterinario }}</td>
+                                                        {% for i in range(resultados.meses | length) %}
+                                                            <td class="text-end">R$ {{ "{:,.2f}".format(v.Realizados_Mes[i]).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                            <td class="text-end">
+                                                                {% set ating = (v.Realizados_Mes[i] / v.Metas_Mes[i] * 100) if v.Metas_Mes[i] > 0 else 0 %}
+                                                                <span class="badge {% if ating >= 100 %}bg-green-lt{% else %}bg-orange-lt{% endif %}">
+                                                                    {{ "{:,.1f}".format(ating).replace('.',',') }}%
+                                                                </span>
+                                                            </td>
+                                                        {% endfor %}
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- TABELA 2: Fechamento Acumulado (Original Atualizada) -->
+                                    <h3 class="card-title mb-3">Consolidado Acumulado & Eficiência de Custos</h3>
+                                    <div class="card mb-4">
+                                        <div class="table-responsive">
+                                            <table class="table table-vcenter table-sm card-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Veterinário(a)</th>
+                                                        <th class="text-end">Meta Acumulada</th>
+                                                        <th class="text-end">Realizado Acumulado</th>
+                                                        <th class="text-end">Atingimento %</th>
+                                                        <th class="text-end">Comissão Paga</th>
+                                                        <th class="text-end">Custo vs Receita %</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for v in resultados.vets %}
+                                                    <tr>
+                                                        <td class="fw-bold">{{ v.Veterinario }}</td>
+                                                        <td class="text-end">R$ {{ "{:,.2f}".format(v.Meta_Faturamento).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        <td class="text-end">R$ {{ "{:,.2f}".format(v.Realizado).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        <td class="text-end">
+                                                            {% set atingimento = (v.Realizado / v.Meta_Faturamento * 100) if v.Meta_Faturamento > 0 else 0 %}
+                                                            <span class="badge {% if atingimento >= 100 %}bg-green-lt{% else %}bg-orange-lt{% endif %}">
+                                                                {{ "{:,.1f}".format(atingimento).replace('.',',') }}%
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-end">R$ {{ "{:,.2f}".format(v.Comissao).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        <td class="text-end fw-bold text-info">
+                                                            {{ "{:,.1f}".format(v.Custo_Pct).replace('.',',') }}%
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+    const htmlTag = document.documentElement;
+    const btnToggle = document.getElementById('btn-theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeText = document.getElementById('theme-text');
+
+    // 1. Variáveis globais para armazenar os gráficos na memória
+    let chartAreaInstance = null;
+    let chartBarInstance = null;
+
+    // 2. Função que injeta as novas cores sem recarregar a página e mantém a formatação
+    function atualizarCoresGraficos(isDark) {
+        const textColor = isDark ? '#8b949e' : '#64748b';
+        const gridColor = isDark ? '#30363d' : '#e2e8f0';
+        const tooltipTheme = isDark ? 'dark' : 'light';
+
+        if (chartAreaInstance) {
+            chartAreaInstance.updateOptions({
+                xaxis: { labels: { style: { colors: textColor } } },
+                yaxis: { 
+                    labels: { 
+                        style: { colors: textColor },
+                        formatter: function(val) {
+                            return "R$ " + Math.round(val).toLocaleString('pt-BR');
+                        }
+                    } 
+                },
+                grid: { borderColor: gridColor },
+                legend: { labels: { colors: textColor } },
+                tooltip: { theme: tooltipTheme }
+            });
+        }
+
+        if (chartBarInstance) {
+            chartBarInstance.updateOptions({
+                xaxis: { labels: { style: { colors: textColor } } },
+                legend: { labels: { colors: textColor } },
+                tooltip: { theme: tooltipTheme }
+            });
+        }
+    }
+
+    // 3. Alternância de Tema Claro/Escuro
+    if (btnToggle) {
+        btnToggle.addEventListener('click', function () {
+            const currentTheme = htmlTag.getAttribute('data-bs-theme');
+            let isDarkNow = false;
+
+            if (currentTheme === 'dark') {
+                htmlTag.setAttribute('data-bs-theme', 'light');
+                themeIcon.className = 'ti ti-moon';
+                themeText.textContent = 'Modo Escuro';
+                isDarkNow = false;
+            } else {
+                htmlTag.setAttribute('data-bs-theme', 'dark');
+                themeIcon.className = 'ti ti-sun';
+                themeText.textContent = 'Modo Claro';
+                isDarkNow = true;
+            }
+
+            // Dispara a atualização visual dos gráficos instantaneamente
+            atualizarCoresGraficos(isDarkNow);
+        });
+    }
+
+    // 4. Controle manual das abas
+    const navLinks = document.querySelectorAll('.nav-vertical .nav-link');
+    const tabPanes = document.querySelectorAll('.tab-content > .tab-pane');
+
+    tabPanes.forEach(pane => {
+        if (!pane.classList.contains('active') && !pane.classList.contains('show')) {
+            pane.style.display = 'none';
+        } else {
+            pane.style.display = 'block';
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function (e) {
+            const targetId = this.getAttribute('href');
+            if (!targetId || !targetId.startsWith('#')) return;
+
+            e.preventDefault();
+
+            navLinks.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+
+            tabPanes.forEach(pane => {
+                pane.classList.remove('active', 'show');
+                pane.style.display = 'none';
+            });
+
+            const targetPane = document.querySelector(targetId);
+            if (targetPane) {
+                targetPane.style.display = 'block';
+                targetPane.classList.add('active', 'show');
+            }
+        });
+    });
+
+    // 5. Inicialização e Renderização dos Gráficos ApexCharts
+    const isDark = htmlTag.getAttribute('data-bs-theme') === 'dark';
+    const textColor = isDark ? '#8b949e' : '#64748b';
+    const gridColor = isDark ? '#30363d' : '#e2e8f0';
+    const tooltipTheme = isDark ? 'dark' : 'light';
+    const colors = ["#f59e0b", "#8b5cf6"];
+
+    const chartAreaEl = document.getElementById('chart-area-gradient');
+    if (chartAreaEl && chartAreaEl.dataset.meses) {
+        const meses = JSON.parse(chartAreaEl.dataset.meses);
+        const receita = JSON.parse(chartAreaEl.dataset.receita);
+        const ebitda = JSON.parse(chartAreaEl.dataset.ebitda);
+
+        chartAreaInstance = new ApexCharts(chartAreaEl, {
+            chart: { type: "area", height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+            series: [
+                { name: "Receita", data: receita },
+                { name: "EBITDA", data: ebitda }
+            ],
+            xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
+            yaxis: {
+                labels: {
+                    style: { colors: textColor },
+                    formatter: function(val) {
+                        return "R$ " + Math.round(val).toLocaleString('pt-BR');
+                    }
+                }
+            },
+            colors: colors,
+            fill: {
+                type: 'gradient',
+                gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.0, stops: [0, 90, 100] }
+            },
+            stroke: { curve: 'smooth', width: 3 },
+            dataLabels: { enabled: false },
+            grid: { borderColor: gridColor, strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: true } } },
+            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+            tooltip: { theme: tooltipTheme, y: { formatter: (val) => "R$ " + val.toLocaleString('pt-BR') } }
+        });
+        chartAreaInstance.render();
+    }
+
+    const chartBarEl = document.getElementById('chart-bar-columns');
+    if (chartBarEl && chartBarEl.dataset.meses) {
+        const meses = JSON.parse(chartBarEl.dataset.meses);
+        const receita = JSON.parse(chartBarEl.dataset.receita);
+        const ebitda = JSON.parse(chartBarEl.dataset.ebitda);
+
+        chartBarInstance = new ApexCharts(chartBarEl, {
+            chart: { type: "bar", height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+            series: [
+                { name: "Receita", data: receita },
+                { name: "EBITDA", data: ebitda }
+            ],
+            xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
+            yaxis: { show: false }, 
+            colors: colors,
+            plotOptions: { bar: { columnWidth: '55%', borderRadius: 4 } },
+            dataLabels: { enabled: false },
+            grid: { show: false }, 
+            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+            tooltip: { theme: tooltipTheme, y: { formatter: (val) => "R$ " + val.toLocaleString('pt-BR') } }
+        });
+        chartBarInstance.render();
+    }
+});
+    </script>
+</body>
+</html>
