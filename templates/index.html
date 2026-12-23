@@ -121,7 +121,7 @@
                     <div class="row g-0">
 
                         <!-- SIDEBAR MENU (Esquerda) -->
-                        <div class="col-md-2 border-end p-3 sidebar-custom" style="min-height: calc(100vh - 60px);">
+                        <div class="col-md-2 border-end p-3 sidebar-custom d-flex flex-column" style="min-height: calc(100vh - 60px);">
                             <div class="mb-3">
                                 <h4 class="text-muted text-uppercase fs-9 fw-bold mb-2 px-2">Diagnóstico Free</h4>
                                 <ul class="nav nav-pills nav-vertical" data-bs-toggle="tabs">
@@ -171,40 +171,26 @@
                                     </li>
                                 </ul>
                             </div>
+
+                            <!-- Upload de Dados na Sidebar -->
+                            <div class="mt-auto pt-3 border-top border-secondary">
+                                <form action="/" method="POST" enctype="multipart/form-data" class="px-1">
+                                    <label class="form-label fs-10 text-uppercase text-muted fw-bold mb-2">
+                                        <i class="ti ti-upload me-1"></i> Base de Dados (.xlsx)
+                                    </label>
+                                    <input type="file" class="form-control form-control-sm mb-2" name="arquivo_dados" accept=".xlsx" required>
+                                    <button type="submit" class="btn btn-purple-brand btn-sm w-100">
+                                        Atualizar BI
+                                    </button>
+                                    {% if erro %}
+                                        <div class="alert alert-danger mt-2 mb-0 py-2 px-2 fs-11">{{ erro }}</div>
+                                    {% endif %}
+                                </form>
+                            </div>
                         </div>
 
                         <!-- CONTEÚDO CENTRAL (Direita) -->
                         <div class="col-md-10 p-4">
-
-                            <!-- Upload de Dados -->
-                            <form action="/" method="POST" enctype="multipart/form-data" class="card mb-4">
-                                <div class="card-body py-3">
-                                    <div class="row g-3 align-items-end">
-                                        <div class="col-md-5 d-flex align-items-center gap-3">
-                                            <div class="avatar bg-purple-lt flex-shrink-0"><i class="ti ti-upload"></i></div>
-                                            <div class="w-100">
-                                                <label class="form-label mb-1">Base Transacional Master (.xlsx)</label>
-                                                <input type="file" class="form-control form-control-sm" name="arquivo_dados" accept=".xlsx" required>
-                                            </div>
-                                        </div>
-                                        <!-- <div class="col-md-5 d-flex align-items-center gap-3">
-                                            <div class="avatar bg-blue-lt flex-shrink-0"><i class="ti ti-file-spreadsheet"></i></div>
-                                            <div class="w-100">
-                                                <label class="form-label mb-1">
-                                                    Budget Planning (.xlsx) <span class="text-muted fw-normal fs-11">— opcional (ou aba Budget/Orçam.)</span>
-                                                </label>
-                                                <input type="file" class="form-control form-control-sm" name="arquivo_budget" accept=".xlsx">
-                                            </div> -->
-                                        </div>
-                                        <div class="col-md-2 text-end">
-                                            <button type="submit" class="btn btn-purple-brand w-100">Atualizar BI</button>
-                                        </div>
-                                    </div>
-                                    {% if erro %}
-                                        <div class="alert alert-danger mt-3 mb-0 py-2">{{ erro }}</div>
-                                    {% endif %}
-                                </div>
-                            </form>
 
                             {% if resultados %}
                             <div class="tab-content">
