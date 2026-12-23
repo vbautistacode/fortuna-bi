@@ -1,3 +1,4 @@
+# app.py
 from flask import Flask, render_template, request
 import pandas as pd
 import openpyxl
@@ -25,6 +26,7 @@ COMERCIAL_DEFAULTS = {
     'clientes_ativos': 950
 }
 
+
 def _safe_float(v, default=0.0):
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return default
@@ -51,6 +53,7 @@ def _safe_float(v, default=0.0):
             return default
     return default
 
+
 def _parse_pct_metric(v):
     """Converte taxas percentuais (ex.: '2,6%', 0.026 ou 2.6) para pontos percentuais (2.6)."""
     if v is None or (isinstance(v, float) and math.isnan(v)):
@@ -73,14 +76,23 @@ def _parse_pct_metric(v):
         return round(f * 100.0, 2)
     return round(f, 2)
 
+
 def _normalizar_texto(s):
     txt = unicodedata.normalize('NFKD', str(s or '').strip().lower())
     return ''.join(ch for ch in txt if not unicodedata.combining(ch))
+
+
+def _normalizar_setor(val):
+    """Padroniza o nome de Setor / Unidade de Negócio entre M1 e Budget Planning."""
+    s = ' '.join(str(val or '').strip().split())
+    return s if s else 'Não Classificado'
+
 
 def _normalizar_categoria_dre(series):
     cat_norm = series.fillna('').astype(str).str.strip()
     mask_fin = cat_norm.str.lower().isin(FINANCIAL_ALIASES)
     return cat_norm.where(~mask_fin, 'Financial')
+
 
 def _parse_datas(series):
     if pd.api.types.is_datetime64_any_dtype(series):
@@ -92,10 +104,12 @@ def _parse_datas(series):
             return parsed_br
     return parsed
 
+
 def _formatar_mes_ano(dt_series, meses_map=MESES_MAP):
     mes_abrev = dt_series.dt.month.map(meses_map)
     ano_2d = dt_series.dt.year.astype('Int64').astype(str).str[-2:]
     return mes_abrev + '/' + ano_2d
+
 
 def _extrair_metricas_comerciais(df_comercial):
     """Lê a aba Comercial_SaaS em formato tabular/mensal ou chave-valor, com fallback seguro."""
@@ -131,7 +145,6 @@ def _extrair_metricas_comerciais(df_comercial):
             return int(round(f))
         return round(f, 2)
 
-    # 1. Formato tabular/mensal (ex.: Data | Churn_Rate | LTV_Medio | Inadimplencia | Clientes_Ativos)
     col_map = {}
     for orig_c, norm_c in cols_norm.items():
         campo = _match_campo(norm_c)
@@ -159,7 +172,6 @@ def _extrair_metricas_comerciais(df_comercial):
                 metrics[campo] = round(sum(vals) / len(vals), 2)
         return metrics
 
-    # 2. Formato chave-valor vertical (ex.: Indicador | Valor)
     col_chave = next(
         (c for c in df_comercial.columns if any(k in cols_norm[c] for k in ('indicador', 'metrica', 'kpi', 'parametro', 'descricao', 'nome'))),
         None
@@ -182,12 +194,14 @@ def _extrair_metricas_comerciais(df_comercial):
 
     return metrics
 
+
 def _encontrar_aba_budget(sheet_names):
     for sn in sheet_names:
         low = sn.lower()
         if 'budget' in low or 'orçam' in low or 'orcam' in low:
             return sn
     return None
+
 
 def gerar_budget_automatico(df_dre, meses_presentes, meses_map=MESES_MAP):
     num_meses = len(meses_presentes) if meses_presentes else 1
@@ -203,8 +217,12 @@ def gerar_budget_automatico(df_dre, meses_presentes, meses_map=MESES_MAP):
     df_b = df_dre.copy()
     if 'Serviço' not in df_b.columns:
         df_b['Serviço'] = df_b['Categoria']
-    df_b['Serviço'] = df_b['Serviço'].fillna('Outros').astype(str)
+    df_b['Serviço'] = df_b['Serviço'].fillna('Outros').astype(str).str.strip()
     df_b['Categoria_Norm'] = _normalizar_categoria_dre(df_b['Categoria'])
+    if 'Setor' in df_b.columns:
+        df_b['Setor'] = df_b['Setor'].apply(_normalizar_setor)
+    else:
+        df_b['Setor'] = 'Geral'
 
     grupos = []
     totais_mensais = {m: {'receita': 0.0, 'despesa': 0.0, 'lucro': 0.0} for m in meses_presentes}
@@ -213,6 +231,11 @@ def gerar_budget_automatico(df_dre, meses_presentes, meses_map=MESES_MAP):
         df_cat = df_b[df_b['Categoria_Norm'] == cat_key]
         itens = []
         if not df_cat.empty:
+            mapa_setor = (
+                df_cat.groupby('Serviço')['Setor']
+                .agg(lambda s: s.mode().iloc[0] if not s.mode().empty else 'Geral')
+                .to_dict()
+            )
             piv = pd.pivot_table(df_cat, values='Valor', index='Serviço', columns='Mes', aggfunc='sum', fill_value=0.0)
             piv = piv.reindex(columns=meses_presentes, fill_value=0.0)
             piv['_mag'] = piv.abs().sum(axis=1)
@@ -225,6 +248,7 @@ def gerar_budget_automatico(df_dre, meses_presentes, meses_map=MESES_MAP):
                 prev_base = round(media * 1.15, 2) if tipo == 'receita' else media
                 itens.append({
                     'nome': servico,
+                    'setor': mapa_setor.get(servico, 'Geral'),
                     'media_mensal': media,
                     'acumulado': acum,
                     'mensal': mensal,
@@ -275,6 +299,7 @@ def gerar_budget_automatico(df_dre, meses_presentes, meses_map=MESES_MAP):
         'aviso_importacao': None
     }
 
+
 def processar_budget_importado(file_bytes, preferred_sheet=None):
     wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True)
     sheet_name = preferred_sheet or _encontrar_aba_budget(wb.sheetnames) or wb.sheetnames[0]
@@ -288,6 +313,13 @@ def processar_budget_importado(file_bytes, preferred_sheet=None):
             break
     if header_row is None:
         return None
+
+    col_setor = None
+    for c in range(1, ws.max_column + 1):
+        txt = _normalizar_texto(ws.cell(header_row, c).value)
+        if 'setor' in txt or 'unidade' in txt:
+            col_setor = c
+            break
 
     meses_cols = []
     for c in range(3, min(ws.max_column + 1, 30)):
@@ -356,6 +388,12 @@ def processar_budget_importado(file_bytes, preferred_sheet=None):
         )
         em_bloco_despesas = (despesas_row_start is not None and r >= despesas_row_start)
 
+        setor_val = ''
+        if col_setor and not is_grupo and not is_pct_row:
+            raw_setor = ws.cell(r, col_setor).value
+            if raw_setor is not None and str(raw_setor).strip():
+                setor_val = _normalizar_setor(raw_setor)
+
         valores_meses = []
         for mc in meses_cols:
             p = _safe_float(ws.cell(r, mc['col_p']).value, 0.0)
@@ -377,6 +415,7 @@ def processar_budget_importado(file_bytes, preferred_sheet=None):
 
         linhas.append({
             'nome': nome_s,
+            'setor': setor_val,
             'is_pct_row': is_pct_row,
             'is_grupo': is_grupo,
             'meses': valores_meses,
@@ -396,6 +435,7 @@ def processar_budget_importado(file_bytes, preferred_sheet=None):
         'linhas': linhas,
         'kpis': kpis_imp
     }
+
 
 def gerar_insights_cfo(kpis, dre_dict):
     insights = []
@@ -449,6 +489,7 @@ def gerar_insights_cfo(kpis, dre_dict):
 
     return insights
 
+
 def processar_dados_transacionais(file, budget_file=None):
     file_bytes = file.read()
     xls = pd.ExcelFile(io.BytesIO(file_bytes))
@@ -471,10 +512,10 @@ def processar_dados_transacionais(file, budget_file=None):
     except Exception:
         df_vets = None
 
-    # --- M1: COMERCIAL SaaS (extraído antes dos KPIs para alimentar receita_visita) ---
+    # --- M1: COMERCIAL SaaS ---
     comercial_metrics = _extrair_metricas_comerciais(df_comercial)
 
-    # --- DRE (chave cronológica Mmm/AA + inclusão de Financial) ---
+    # --- DRE ---
     df_dre = df_dre.copy()
     df_dre['Data'] = _parse_datas(df_dre['Data'])
     df_dre = df_dre.dropna(subset=['Data']).copy()
@@ -504,7 +545,6 @@ def processar_dados_transacionais(file, budget_file=None):
     receita_liquida = [i + t for i, t in zip(income, tax)]
     lucro_bruto = [rl + c for rl, c in zip(receita_liquida, cogs)]
     ebitda = [lb + s + inv for lb, s, inv in zip(lucro_bruto, sga, investments)]
-    # Financial entra abaixo do EBITDA e antes de IR/CSLL, alinhando o LAIR ao lucro pré-IR do Simulador FP&A
     lair = [e + f for e, f in zip(ebitda, financial)]
 
     imposto_lucro = [-(lr * 0.15) if lr > 0 else 0.0 for lr in lair]
@@ -555,7 +595,7 @@ def processar_dados_transacionais(file, budget_file=None):
 
     num_meses = len(meses_presentes) if meses_presentes else 1
 
-    # --- FLUXO DE CAIXA (mesma chave Mmm/AA) ---
+    # --- FLUXO DE CAIXA ---
     df_fc = df_fc.copy()
     df_fc['Data'] = _parse_datas(df_fc['Data'])
     df_fc = df_fc.dropna(subset=['Data']).copy()
@@ -672,15 +712,17 @@ def processar_dados_transacionais(file, budget_file=None):
 
     insights_list = gerar_insights_cfo(kpis_dict, dre_dict)
 
-    # --- M1: SETORES (Visão Matricial Mmm/AA) ---
+    # --- M1: SETORES (Visão Matricial Mmm/AA + Média Mensal + Setor Normalizado) ---
     setores_resumo = []
     total_setores_receita = 0.0
     if df_setores is not None and not df_setores.empty:
         df_setores = df_setores.copy()
+        df_setores['Setor'] = df_setores['Setor'].apply(_normalizar_setor)
         df_setores['Receita'] = df_setores['Receita'].apply(_safe_float)
         setores_group = df_setores.groupby('Setor')['Receita'].sum().reset_index()
         total_setores_receita = float(setores_group['Receita'].sum())
 
+        setores_group['Media'] = setores_group['Receita'] / num_meses
         setores_group['Percentual'] = (setores_group['Receita'] / total_setores_receita * 100) if total_setores_receita > 0 else 0.0
         setores_group['Percentual_CSS'] = setores_group['Percentual'].apply(lambda x: f"{x:.1f}".replace(',', '.'))
 
@@ -711,7 +753,7 @@ def processar_dados_transacionais(file, budget_file=None):
         setores_group['valores_mensais'] = valores_mensais_lista
         setores_resumo = setores_group.sort_values(by='Receita', ascending=False).to_dict(orient='records')
 
-    # --- M4: PRODUTIVIDADE VETS (Visão Matricial Mmm/AA) ---
+    # --- M4: PRODUTIVIDADE VETS ---
     vets_resumo = []
     vets_mensal = []
     if df_vets is not None and not df_vets.empty:
@@ -774,6 +816,7 @@ def processar_dados_transacionais(file, budget_file=None):
         'grafico_ebitda': ebitda
     }
 
+
 @app.route('/', methods=['GET', 'POST'])
 def home():
     resultados = None
@@ -791,6 +834,7 @@ def home():
             erro = "Por favor, selecione um arquivo Excel (.xlsx) antes de processar."
 
     return render_template('index.html', resultados=resultados, erro=erro)
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

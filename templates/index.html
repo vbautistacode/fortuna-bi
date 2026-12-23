@@ -51,7 +51,6 @@
         .nav-link { border-radius: 6px; margin-bottom: 4px; }
         .nav-link-premium { color: #f59e0b !important; font-weight: 500; }
 
-        /* Força o isolamento total das abas, garantindo que apenas a ativa seja exibida */
         .tab-content > .tab-pane {
             display: none !important;
         }
@@ -215,7 +214,6 @@
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade active show" id="tabs-kpis">
 
-                                    <!-- Cabeçalho e Filtros -->
                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
                                         <h2 class="page-title m-0">Dashboard Executivo</h2>
                                         <div class="d-flex gap-2">
@@ -478,10 +476,8 @@
                                     <!-- VISÃO 1: PLANILHA IMPORTADA    -->
                                     <!-- ============================== -->
                                     <div id="budget-view-importado" {% if not resultados.budget.importado %}style="display:none;"{% endif %}>
-                                        <!-- KPIs da Planilha Importada -->
                                         <div class="row row-deck row-cards mb-4" id="budget-imp-kpis"></div>
 
-                                        <!-- Gráficos da Planilha Importada -->
                                         <div class="row row-deck row-cards mb-4">
                                             <div class="col-lg-7">
                                                 <div class="card shadow-sm" style="border-radius: 12px;">
@@ -505,7 +501,6 @@
                                             </div>
                                         </div>
 
-                                        <!-- Tabela da Planilha Importada -->
                                         <div class="card mb-4">
                                             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                                                 <h3 class="card-title m-0 fw-bold" id="budget-imp-table-title">Demonstrativo Orçamentário</h3>
@@ -527,7 +522,6 @@
                                     <!-- VISÃO 2: SIMULADOR FP&A        -->
                                     <!-- ============================== -->
                                     <div id="budget-view-simulador" {% if resultados.budget.importado %}style="display:none;"{% endif %}>
-                                        <!-- Controles do Simulador -->
                                         <div class="card mb-4">
                                             <div class="card-body py-3">
                                                 <div class="row g-3 align-items-center">
@@ -553,7 +547,6 @@
                                             </div>
                                         </div>
 
-                                        <!-- KPI Cards Dinâmicos do Simulador -->
                                         <div class="row row-deck row-cards mb-4">
                                             <div class="col-sm-6 col-lg-3">
                                                 <div class="card card-accent-purple">
@@ -595,7 +588,6 @@
                                             </div>
                                         </div>
 
-                                        <!-- Gráficos do Simulador -->
                                         <div class="row row-deck row-cards mb-4">
                                             <div class="col-lg-7">
                                                 <div class="card shadow-sm" style="border-radius: 12px;">
@@ -619,7 +611,6 @@
                                             </div>
                                         </div>
 
-                                        <!-- Tabela Expansível e Editável do Simulador -->
                                         <div class="card mb-4">
                                             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                                                 <div>
@@ -679,7 +670,7 @@
                                 </div>
 
                                 <!-- ========================================== -->
-                                <!-- MÓDULO 1 (VISÃO MENSAL)                    -->
+                                <!-- MÓDULO 1 (VISÃO MENSAL + MÉDIA)            -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-m1">
                                     <h2 class="page-title mb-4"><i class="ti ti-users text-warning me-2"></i> M1. Comercial, Clientes &amp; Setores</h2>
@@ -730,8 +721,9 @@
                                                             <th class="text-end">{{ mes }}</th>
                                                         {% endfor %}
                                                         <th class="text-end">Receita Total</th>
+                                                        <th class="text-end">Média/Mês</th>
                                                         <th class="text-end">Part. %</th>
-                                                        <th style="width: 20%;">Proporção Visual</th>
+                                                        <th style="width: 18%;">Proporção Visual</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -748,6 +740,7 @@
                                                             {% endfor %}
                                                         {% endif %}
                                                         <td class="text-end fw-bold">R$ {{ "{:,.2f}".format(row.Receita).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                        <td class="text-end text-muted">R$ {{ "{:,.2f}".format(row.Media).replace(',','X').replace('.',',').replace('X','.') }}</td>
                                                         <td class="text-end fw-bold text-info">{{ "{:,.1f}".format(row.Percentual).replace('.',',') }}%</td>
                                                         <td>
                                                             <div class="progress progress-sm">
@@ -973,7 +966,7 @@
 
                             </div>
 
-                            <!-- JSONs exatos vindos do app.py -->
+                            <!-- JSONs vindos do app.py -->
                             <script type="application/json" id="dashboard-data-json">{{ {
                                 "meses_originais": resultados.meses_originais,
                                 "meses": resultados.meses,
@@ -1006,7 +999,6 @@
             const themeIcon = document.getElementById('theme-icon');
             const themeText = document.getElementById('theme-text');
 
-            // Helpers pt-BR
             const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
             const fmtBRL = (v) => (typeof v === 'number' && isFinite(v)) ? brlFmt.format(v) : '—';
             const fmtBRLShort = (v) => (typeof v === 'number' && isFinite(v)) ? 'R$ ' + Math.round(v).toLocaleString('pt-BR') : '—';
@@ -1019,7 +1011,6 @@
                 { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
             ));
 
-            // 1. Tema claro/escuro persistido
             function aplicarTemaUI(isDark) {
                 htmlTag.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
                 if (themeIcon) themeIcon.className = isDark ? 'ti ti-sun' : 'ti ti-moon';
@@ -1030,7 +1021,6 @@
                 aplicarTemaUI(savedTheme === 'dark');
             }
 
-            // 2. Aplica largura das barras de progresso (M1) a partir de data-width (Percentual_CSS)
             document.querySelectorAll('.progress-bar[data-width]').forEach(bar => {
                 const raw = (bar.getAttribute('data-width') || '').trim();
                 if (!raw) return;
@@ -1039,7 +1029,6 @@
                 bar.style.width = val;
             });
 
-            // 3. Instâncias ApexCharts globais
             let chartAreaInstance = null;
             let chartBarInstance = null;
             let chartImpMainInstance = null;
@@ -1107,7 +1096,6 @@
                 });
             }
 
-            // 4. Dashboard Executivo
             let dashboardData = null;
             const dashJsonEl = document.getElementById('dashboard-data-json');
             if (dashJsonEl) {
@@ -1258,7 +1246,7 @@
                 });
             }
 
-            // 5. BUDGET PLANNING — alinhado 1:1 com app.py
+            // BUDGET PLANNING
             let budgetData = null;
             const budgetJsonEl = document.getElementById('budget-data-json');
             if (budgetJsonEl) {
@@ -1274,7 +1262,6 @@
                 return Boolean(p && p.classList.contains('active'));
             };
 
-            // Toggle Importado <-> Simulador
             const btnModeImp = document.getElementById('btn-budget-mode-imp');
             const btnModeSim = document.getElementById('btn-budget-mode-sim');
             const viewImp = document.getElementById('budget-view-importado');
@@ -1299,16 +1286,12 @@
             if (btnModeImp) btnModeImp.addEventListener('click', () => switchBudgetSubView('importado'));
             if (btnModeSim) btnModeSim.addEventListener('click', () => switchBudgetSubView('simulador'));
 
-            // ------------------------------------------
-            // 5A. PLANILHA IMPORTADA (budget.importado)
-            // ------------------------------------------
             let impViewMode = 'consolidado';
 
             function renderImportedBudget(renderCharts) {
                 if (!budgetData || !budgetData.importado) return;
                 const imp = budgetData.importado;
 
-                // KPI Cards (imp.kpis: [{label, pct, valor}])
                 const kpiContainer = document.getElementById('budget-imp-kpis');
                 if (kpiContainer) {
                     if (imp.kpis && imp.kpis.length > 0) {
@@ -1335,11 +1318,9 @@
                     }
                 }
 
-                // Título da tabela
                 const tblTitle = document.getElementById('budget-imp-table-title');
                 if (tblTitle) tblTitle.textContent = imp.titulo || `Budget — ${imp.aba}`;
 
-                // Cabeçalho e Corpo da tabela conforme impViewMode
                 const thead = document.getElementById('budget-imp-thead');
                 const tbody = document.getElementById('budget-imp-tbody');
                 const fmtCell = (val, isPct) => (val === null || val === undefined) ? '<span class="text-muted">—</span>' : (isPct ? fmtPct(val) : fmtBRL(val));
@@ -1348,6 +1329,10 @@
                     const cls = v >= 0 ? 'bg-green-lt' : 'bg-danger-lt';
                     return `<span class="badge ${cls}">${fmtSignedPct(v)}</span>`;
                 };
+                const renderNomeComSetor = (ln) => `
+                    ${escapeHtml(ln.nome)}
+                    ${!ln.is_grupo && !ln.is_pct_row && ln.setor ? `<span class="badge bg-secondary-lt ms-2 fs-11">${escapeHtml(ln.setor)}</span>` : ''}
+                `;
 
                 if (thead && tbody) {
                     const isMonthIdx = /^\d+$/.test(impViewMode);
@@ -1373,7 +1358,7 @@
                             const difCls = (ln.dif_pct !== null && ln.dif_pct !== 0) ? (Math.abs(ln.av_pct || 0) > Math.abs(ln.ideal_pct || 0) ? 'text-danger fw-bold' : 'text-green') : '';
                             return `
                                 <tr class="${rowCls}">
-                                    <td class="${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${escapeHtml(ln.nome)}</td>
+                                    <td class="${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${renderNomeComSetor(ln)}</td>
                                     <td class="text-end">${fmtCell(ln.total_p, ln.is_pct_row)}</td>
                                     <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(ln.total_r, false)}</td>
                                     <td class="text-end">${fmtVarBadge(varPct)}</td>
@@ -1400,7 +1385,7 @@
                             const mc = ln.meses[mIdx] || { prev: 0, real: null, var_pct: null };
                             return `
                                 <tr class="${rowCls}">
-                                    <td class="${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${escapeHtml(ln.nome)}</td>
+                                    <td class="${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${renderNomeComSetor(ln)}</td>
                                     <td class="text-end">${fmtCell(mc.prev, ln.is_pct_row)}</td>
                                     <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(mc.real, false)}</td>
                                     <td class="text-end">${fmtVarBadge(mc.var_pct)}</td>
@@ -1409,7 +1394,6 @@
                                 </tr>`;
                         }).join('');
                     } else {
-                        // matriz completa
                         const monthColsHdr = imp.meses_headers.map(m =>
                             `<th class="text-end border-start">P (${escapeHtml(m)})</th><th class="text-end">R (${escapeHtml(m)})</th><th class="text-end">Var.%</th>`
                         ).join('');
@@ -1434,7 +1418,7 @@
                             `).join('');
                             return `
                                 <tr class="${rowCls}">
-                                    <td class="sticky-col ${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${escapeHtml(ln.nome)}</td>
+                                    <td class="sticky-col ${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${renderNomeComSetor(ln)}</td>
                                     ${mCells}
                                     <td class="text-end border-start">${fmtCell(ln.total_p, ln.is_pct_row)}</td>
                                     <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(ln.total_r, false)}</td>
@@ -1551,13 +1535,11 @@
                 renderImportedBudget(false);
             }
 
-            // ------------------------------------------
-            // 5B. SIMULADOR FP&A (budget.grupos / automatico)
-            // ------------------------------------------
+            // SIMULADOR FP&A
             const simState = {
-                refMode: 'media', // 'media' | 'acumulado' | '<mes>'
+                refMode: 'media',
                 growthPct: budgetData ? Number(budgetData.meta_crescimento_default ?? 15) : 15,
-                overrides: {},    // key: `${groupKey}||${itemName}` -> monthly prev value
+                overrides: {},
                 expanded: new Set()
             };
             let simLatestTotals = null;
@@ -1680,7 +1662,6 @@
                 setTxt('sim-col-prev-hdr', isAcum ? `Previsto (${getNumMeses()}m)` : 'Previsto Mensal');
                 setTxt('sim-col-real-hdr', `Realizado (${refTxt})`);
 
-                // Atualiza células dos grupos/rodapé sem destruir os <input>
                 metrics.groupResults.forEach(gr => {
                     const gKey = gr.group.key;
                     const desvio = gr.realVal - gr.prevPeriod;
@@ -1864,7 +1845,10 @@
                     gr.items.forEach((ir, idx) => {
                         rows.push(`
                             <tr class="sim-detail-row ${isExp ? 'is-visible' : ''}" data-parent-key="${escapeHtml(g.key)}">
-                                <td class="ps-4">${escapeHtml(ir.item.nome)}</td>
+                                <td class="ps-4">
+                                    ${escapeHtml(ir.item.nome)}
+                                    ${ir.item.setor ? `<span class="badge bg-secondary-lt ms-2 fs-11">${escapeHtml(ir.item.setor)}</span>` : ''}
+                                </td>
                                 <td class="text-end">
                                     <input type="number" step="0.01"
                                         class="form-control form-control-sm sim-input ms-auto"
@@ -1943,7 +1927,6 @@
                     if (gRange) gRange.value = Math.max(-30, Math.min(100, newVal));
                     if (gInput) gInput.value = newVal;
                     if (gLabel) gLabel.textContent = fmtSignedPct(newVal);
-                    // Limpa overrides apenas de receitas para refletir nova meta global
                     Object.keys(simState.overrides).forEach(k => {
                         if (k.startsWith('Income||')) delete simState.overrides[k];
                     });
@@ -1987,7 +1970,7 @@
                 buildSimuladorTable();
             }
 
-            // 6. Controle manual e isolado das abas
+            // Controle manual e isolado das abas
             const navLinks = document.querySelectorAll('.nav-vertical .nav-link');
             const tabPanes = document.querySelectorAll('.tab-content > .tab-pane');
 
