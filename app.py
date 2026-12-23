@@ -4,11 +4,29 @@ import openpyxl
 import io
 import math
 import datetime
+import unicodedata
 
 app = Flask(__name__)
 
+MESES_MAP = {
+    1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun',
+    7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov', 12: 'Dez'
+}
+
+FINANCIAL_ALIASES = {
+    'despesas financeiras', 'financeiro', 'financial expenses',
+    'juros', 'mdr', 'taxas financeiras'
+}
+
+COMERCIAL_DEFAULTS = {
+    'churn_rate': 2.6,
+    'ltv_medio': 1850.0,
+    'inadimplencia': 1.8,
+    'clientes_ativos': 950
+}
+
 def _safe_float(v, default=0.0):
-    if v is None:
+    if v is None or (isinstance(v, float) and math.isnan(v)):
         return default
     if isinstance(v, (int, float)):
         if math.isnan(v) or math.isinf(v):
@@ -33,6 +51,137 @@ def _safe_float(v, default=0.0):
             return default
     return default
 
+def _parse_pct_metric(v):
+    """Converte taxas percentuais (ex.: '2,6%', 0.026 ou 2.6) para pontos percentuais (2.6)."""
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return None
+    if isinstance(v, str) and '%' in v:
+        s = v.strip().replace('%', '').replace(' ', '')
+        if ',' in s and '.' in s:
+            s = s.replace('.', '').replace(',', '.')
+        elif ',' in s:
+            s = s.replace(',', '.')
+        try:
+            f = float(s)
+            return None if (math.isnan(f) or math.isinf(f)) else round(f, 2)
+        except ValueError:
+            return None
+    f = _safe_float(v, None)
+    if f is None:
+        return None
+    if 0 < abs(f) < 1:
+        return round(f * 100.0, 2)
+    return round(f, 2)
+
+def _normalizar_texto(s):
+    txt = unicodedata.normalize('NFKD', str(s or '').strip().lower())
+    return ''.join(ch for ch in txt if not unicodedata.combining(ch))
+
+def _normalizar_categoria_dre(series):
+    cat_norm = series.fillna('').astype(str).str.strip()
+    mask_fin = cat_norm.str.lower().isin(FINANCIAL_ALIASES)
+    return cat_norm.where(~mask_fin, 'Financial')
+
+def _parse_datas(series):
+    if pd.api.types.is_datetime64_any_dtype(series):
+        return pd.to_datetime(series, errors='coerce')
+    parsed = pd.to_datetime(series, errors='coerce')
+    if parsed.isna().sum() > len(series) * 0.5:
+        parsed_br = pd.to_datetime(series, dayfirst=True, errors='coerce')
+        if parsed_br.notna().sum() > parsed.notna().sum():
+            return parsed_br
+    return parsed
+
+def _formatar_mes_ano(dt_series, meses_map=MESES_MAP):
+    mes_abrev = dt_series.dt.month.map(meses_map)
+    ano_2d = dt_series.dt.year.astype('Int64').astype(str).str[-2:]
+    return mes_abrev + '/' + ano_2d
+
+def _extrair_metricas_comerciais(df_comercial):
+    """Lê a aba Comercial_SaaS em formato tabular/mensal ou chave-valor, com fallback seguro."""
+    metrics = dict(COMERCIAL_DEFAULTS)
+    if df_comercial is None or df_comercial.empty:
+        return metrics
+
+    cols_norm = {c: _normalizar_texto(c) for c in df_comercial.columns}
+
+    def _match_campo(texto_norm):
+        if 'churn' in texto_norm:
+            return 'churn_rate'
+        if 'ltv' in texto_norm:
+            return 'ltv_medio'
+        if 'inadimp' in texto_norm or 'default' in texto_norm:
+            return 'inadimplencia'
+        if (
+            ('cliente' in texto_norm and 'ativo' in texto_norm)
+            or 'base_cliente' in texto_norm
+            or 'clientes ativos' in texto_norm
+            or texto_norm in ('clientes', 'base')
+        ):
+            return 'clientes_ativos'
+        return None
+
+    def _aplicar_valor(campo, raw_val):
+        if campo in ('churn_rate', 'inadimplencia'):
+            return _parse_pct_metric(raw_val)
+        f = _safe_float(raw_val, None)
+        if f is None:
+            return None
+        if campo == 'clientes_ativos':
+            return int(round(f))
+        return round(f, 2)
+
+    # 1. Formato tabular/mensal (ex.: Data | Churn_Rate | LTV_Medio | Inadimplencia | Clientes_Ativos)
+    col_map = {}
+    for orig_c, norm_c in cols_norm.items():
+        campo = _match_campo(norm_c)
+        if campo and campo not in col_map:
+            col_map[campo] = orig_c
+
+    if col_map:
+        df_c = df_comercial.copy()
+        col_tempo = next(
+            (c for c in df_c.columns if cols_norm[c] in ('data', 'mes', 'periodo', 'competencia')),
+            None
+        )
+        if col_tempo:
+            df_c['_dt'] = _parse_datas(df_c[col_tempo])
+            df_c = df_c.sort_values('_dt', na_position='first')
+
+        for campo, orig_c in col_map.items():
+            vals = [_aplicar_valor(campo, v) for v in df_c[orig_c].tolist()]
+            vals = [v for v in vals if v is not None]
+            if not vals:
+                continue
+            if campo == 'clientes_ativos':
+                metrics[campo] = int(vals[-1])
+            else:
+                metrics[campo] = round(sum(vals) / len(vals), 2)
+        return metrics
+
+    # 2. Formato chave-valor vertical (ex.: Indicador | Valor)
+    col_chave = next(
+        (c for c in df_comercial.columns if any(k in cols_norm[c] for k in ('indicador', 'metrica', 'kpi', 'parametro', 'descricao', 'nome'))),
+        None
+    )
+    col_valor = next(
+        (c for c in df_comercial.columns if any(k in cols_norm[c] for k in ('valor', 'value', 'resultado', 'atual'))),
+        None
+    )
+    if col_chave is None and len(df_comercial.columns) >= 2:
+        col_chave, col_valor = df_comercial.columns[0], df_comercial.columns[1]
+
+    if col_chave is not None and col_valor is not None:
+        for _, row in df_comercial.iterrows():
+            campo = _match_campo(_normalizar_texto(row[col_chave]))
+            if not campo:
+                continue
+            val = _aplicar_valor(campo, row[col_valor])
+            if val is not None:
+                metrics[campo] = val
+
+    return metrics
+
 def _encontrar_aba_budget(sheet_names):
     for sn in sheet_names:
         low = sn.lower()
@@ -40,7 +189,7 @@ def _encontrar_aba_budget(sheet_names):
             return sn
     return None
 
-def gerar_budget_automatico(df_dre, meses_presentes, meses_map):
+def gerar_budget_automatico(df_dre, meses_presentes, meses_map=MESES_MAP):
     num_meses = len(meses_presentes) if meses_presentes else 1
     cat_config = [
         ('Income', 'Receitas', 'receita', 1.00),
@@ -55,14 +204,7 @@ def gerar_budget_automatico(df_dre, meses_presentes, meses_map):
     if 'Serviço' not in df_b.columns:
         df_b['Serviço'] = df_b['Categoria']
     df_b['Serviço'] = df_b['Serviço'].fillna('Outros').astype(str)
-    df_b['Categoria_Norm'] = df_b['Categoria'].astype(str).str.strip()
-    df_b.loc[
-        df_b['Categoria_Norm'].str.lower().isin([
-            'despesas financeiras', 'financeiro', 'financial expenses',
-            'juros', 'mdr', 'taxas financeiras'
-        ]),
-        'Categoria_Norm'
-    ] = 'Financial'
+    df_b['Categoria_Norm'] = _normalizar_categoria_dre(df_b['Categoria'])
 
     grupos = []
     totais_mensais = {m: {'receita': 0.0, 'despesa': 0.0, 'lucro': 0.0} for m in meses_presentes}
@@ -147,13 +289,11 @@ def processar_budget_importado(file_bytes, preferred_sheet=None):
     if header_row is None:
         return None
 
-    meses_abrev = {1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun',
-                   7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov', 12: 'Dez'}
     meses_cols = []
     for c in range(3, min(ws.max_column + 1, 30)):
         val = ws.cell(header_row, c).value
         if isinstance(val, (datetime.datetime, datetime.date)):
-            label = f"{meses_abrev.get(val.month, val.month)}/{str(val.year)[-2:]}"
+            label = f"{MESES_MAP.get(val.month, val.month)}/{str(val.year)[-2:]}"
             meses_cols.append({'label': label, 'col_p': c, 'col_r': c + 1})
     if not meses_cols:
         return None
@@ -272,7 +412,7 @@ def gerar_insights_cfo(kpis, dre_dict):
             'titulo': 'Autonomia de Caixa Saudável',
             'descricao': f'Sua autonomia de caixa está em {runway:.1f} meses, indicando boa resiliência financeira.'
         })
-        
+
     margem = kpis['margem_ebitda']
     if margem < 15:
         insights.append({
@@ -310,15 +450,12 @@ def gerar_insights_cfo(kpis, dre_dict):
     return insights
 
 def processar_dados_transacionais(file, budget_file=None):
-    meses_map = {1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun', 
-                 7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov', 12: 'Dez'}
-
     file_bytes = file.read()
     xls = pd.ExcelFile(io.BytesIO(file_bytes))
-    
+
     df_dre = pd.read_excel(io.BytesIO(file_bytes), sheet_name='DRE')
     df_fc = pd.read_excel(io.BytesIO(file_bytes), sheet_name='Fluxo_Caixa')
-    
+
     try:
         df_setores = pd.read_excel(io.BytesIO(file_bytes), sheet_name='Setores_Servicos')
     except Exception:
@@ -334,39 +471,54 @@ def processar_dados_transacionais(file, budget_file=None):
     except Exception:
         df_vets = None
 
-    # --- DRE ---
-    df_dre['Data'] = pd.to_datetime(df_dre['Data'])
-    df_dre['Mes'] = df_dre['Data'].dt.month.map(meses_map)
-    df_dre['Mes_Num'] = df_dre['Data'].dt.month
-    
-    dre_pivot = pd.pivot_table(df_dre, values='Valor', index='Categoria', columns='Mes', aggfunc='sum', fill_value=0)
-    meses_presentes = df_dre.sort_values('Mes_Num')['Mes'].unique()
-    dre_pivot = dre_pivot.reindex(columns=meses_presentes, fill_value=0)
-    
+    # --- M1: COMERCIAL SaaS (extraído antes dos KPIs para alimentar receita_visita) ---
+    comercial_metrics = _extrair_metricas_comerciais(df_comercial)
+
+    # --- DRE (chave cronológica Mmm/AA + inclusão de Financial) ---
+    df_dre = df_dre.copy()
+    df_dre['Data'] = _parse_datas(df_dre['Data'])
+    df_dre = df_dre.dropna(subset=['Data']).copy()
+    df_dre['Valor'] = df_dre['Valor'].apply(_safe_float)
+    df_dre['Categoria'] = _normalizar_categoria_dre(df_dre['Categoria'])
+    df_dre['Periodo_Ordem'] = df_dre['Data'].dt.year * 100 + df_dre['Data'].dt.month
+    df_dre['Mes'] = _formatar_mes_ano(df_dre['Data'], MESES_MAP)
+
+    meses_presentes = (
+        df_dre.sort_values('Periodo_Ordem')['Mes']
+        .drop_duplicates()
+        .tolist()
+    )
+    dre_pivot = pd.pivot_table(df_dre, values='Valor', index='Categoria', columns='Mes', aggfunc='sum', fill_value=0.0)
+    dre_pivot = dre_pivot.reindex(columns=meses_presentes, fill_value=0.0)
+
     def get_linha(categoria):
-        return dre_pivot.loc[categoria].tolist() if categoria in dre_pivot.index else [0] * len(meses_presentes)
-    
+        return dre_pivot.loc[categoria].tolist() if categoria in dre_pivot.index else [0.0] * len(meses_presentes)
+
     income = get_linha('Income')
     tax = get_linha('Tax')
     cogs = get_linha('COGS')
     sga = get_linha('SG&A')
     investments = get_linha('Investments')
-    
+    financial = get_linha('Financial')
+
     receita_liquida = [i + t for i, t in zip(income, tax)]
     lucro_bruto = [rl + c for rl, c in zip(receita_liquida, cogs)]
     ebitda = [lb + s + inv for lb, s, inv in zip(lucro_bruto, sga, investments)]
-    
-    imposto_lucro = [- (e * 0.15) if e > 0 else 0 for e in ebitda]
-    lucro_liquido = [e + imp for e, imp in zip(ebitda, imposto_lucro)]
-    
-    tax_pct = [(abs(t) / rl * 100) if rl > 0 else 0 for t, rl in zip(tax, receita_liquida)]
-    cogs_pct = [(abs(c) / rl * 100) if rl > 0 else 0 for c, rl in zip(cogs, receita_liquida)]
-    sga_pct = [(abs(s) / rl * 100) if rl > 0 else 0 for s, rl in zip(sga, receita_liquida)]
-    
-    margem_bruta = [(lb / rl * 100) if rl > 0 else 0 for lb, rl in zip(lucro_bruto, receita_liquida)]
-    margem_ebitda = [(e / rl * 100) if rl > 0 else 0 for e, rl in zip(ebitda, receita_liquida)]
-    margem_liquida = [(ll / rl * 100) if rl > 0 else 0 for ll, rl in zip(lucro_liquido, receita_liquida)]
-    
+    # Financial entra abaixo do EBITDA e antes de IR/CSLL, alinhando o LAIR ao lucro pré-IR do Simulador FP&A
+    lair = [e + f for e, f in zip(ebitda, financial)]
+
+    imposto_lucro = [-(lr * 0.15) if lr > 0 else 0.0 for lr in lair]
+    lucro_liquido = [lr + imp for lr, imp in zip(lair, imposto_lucro)]
+
+    tax_pct = [(abs(t) / rl * 100) if rl > 0 else 0.0 for t, rl in zip(tax, receita_liquida)]
+    cogs_pct = [(abs(c) / rl * 100) if rl > 0 else 0.0 for c, rl in zip(cogs, receita_liquida)]
+    sga_pct = [(abs(s) / rl * 100) if rl > 0 else 0.0 for s, rl in zip(sga, receita_liquida)]
+    financial_pct = [(abs(f) / rl * 100) if rl > 0 else 0.0 for f, rl in zip(financial, receita_liquida)]
+
+    margem_bruta = [(lb / rl * 100) if rl > 0 else 0.0 for lb, rl in zip(lucro_bruto, receita_liquida)]
+    margem_ebitda = [(e / rl * 100) if rl > 0 else 0.0 for e, rl in zip(ebitda, receita_liquida)]
+    margem_liquida = [(ll / rl * 100) if rl > 0 else 0.0 for ll, rl in zip(lucro_liquido, receita_liquida)]
+
     total_receita_liq_acum = sum(receita_liquida)
 
     def acumular(lista):
@@ -374,7 +526,7 @@ def processar_dados_transacionais(file, budget_file=None):
 
     def acumular_pct(lista_pct, lista_absoluta_numerador):
         total_num = sum(lista_absoluta_numerador)
-        acc_pct = (total_num / total_receita_liq_acum * 100) if total_receita_liq_acum != 0 else 0
+        acc_pct = (total_num / total_receita_liq_acum * 100) if total_receita_liq_acum != 0 else 0.0
         return lista_pct + [acc_pct]
 
     colunas_meses_com_acumulado = list(meses_presentes) + ['ACUMULADO']
@@ -393,41 +545,49 @@ def processar_dados_transacionais(file, budget_file=None):
         'Investimentos (Investments)': acumular(investments),
         'EBITDA': acumular(ebitda),
         'Margem EBITDA (%)': acumular_pct(margem_ebitda, ebitda),
+        'Despesas Financeiras (Financial)': acumular(financial),
+        'Financial (% da Receita)': acumular_pct(financial_pct, [abs(x) for x in financial]),
+        'RESULTADO ANTES DO IR (LAIR)': acumular(lair),
         'Imposto sobre o Lucro (IR/CSLL)': acumular(imposto_lucro),
         'LUCRO LÍQUIDO': acumular(lucro_liquido),
         'Margem Líquida (%)': acumular_pct(margem_liquida, lucro_liquido)
     }
 
-    num_meses = len(meses_presentes) if len(meses_presentes) > 0 else 1
+    num_meses = len(meses_presentes) if meses_presentes else 1
 
-    # --- FLUXO DE CAIXA ---
-    df_fc['Data'] = pd.to_datetime(df_fc['Data'])
-    df_fc['Mes'] = df_fc['Data'].dt.month.map(meses_map)
-    fc_pivot = pd.pivot_table(df_fc, values=['Entradas', 'Saídas'], index='Mes', aggfunc='sum', fill_value=0)
-    fc_pivot = fc_pivot.reindex(meses_presentes).fillna(0)
-    
+    # --- FLUXO DE CAIXA (mesma chave Mmm/AA) ---
+    df_fc = df_fc.copy()
+    df_fc['Data'] = _parse_datas(df_fc['Data'])
+    df_fc = df_fc.dropna(subset=['Data']).copy()
+    df_fc['Entradas'] = df_fc['Entradas'].apply(_safe_float)
+    df_fc['Saídas'] = df_fc['Saídas'].apply(_safe_float)
+    df_fc['Mes'] = _formatar_mes_ano(df_fc['Data'], MESES_MAP)
+
+    fc_pivot = pd.pivot_table(df_fc, values=['Entradas', 'Saídas'], index='Mes', aggfunc='sum', fill_value=0.0)
+    fc_pivot = fc_pivot.reindex(meses_presentes).fillna(0.0)
+
     entradas = fc_pivot['Entradas'].tolist()
     saidas = fc_pivot['Saídas'].tolist()
-    
-    saldo_inicial = 0
+
+    saldo_inicial = 0.0
     saldos_iniciais = []
     saldos_finais = []
     saldo_atual = saldo_inicial
-    
+
     for e, s in zip(entradas, saidas):
         saldos_iniciais.append(saldo_atual)
         saldo_atual = saldo_atual + e + s
         saldos_finais.append(saldo_atual)
 
     fc_dict = {
-        'Saldo Inicial': saldos_iniciais + [saldos_iniciais[0] if saldos_iniciais else 0],
+        'Saldo Inicial': saldos_iniciais + [saldos_iniciais[0] if saldos_iniciais else 0.0],
         'Entradas': acumular(entradas),
         'Saídas': acumular(saidas),
-        'SALDO FINAL': saldos_finais + [saldos_finais[-1] if saldos_finais else 0]
+        'SALDO FINAL': saldos_finais + [saldos_finais[-1] if saldos_finais else 0.0]
     }
 
     # --- BUDGET PLANNING ---
-    budget_data = gerar_budget_automatico(df_dre, list(meses_presentes), meses_map)
+    budget_data = gerar_budget_automatico(df_dre, meses_presentes, MESES_MAP)
     budget_importado = None
     try:
         if budget_file is not None and getattr(budget_file, 'filename', ''):
@@ -455,23 +615,23 @@ def processar_dados_transacionais(file, budget_file=None):
     kpi_ebitda = sum(ebitda)
     kpi_lucroliq = sum(lucro_liquido)
     kpi_lucro_bruto_total = sum(lucro_bruto)
-    
-    kpi_margem_ebitda = (kpi_ebitda / kpi_receita * 100) if kpi_receita > 0 else 0
-    kpi_margem_liquida = (kpi_lucroliq / kpi_receita * 100) if kpi_receita > 0 else 0
-    kpi_margem_bruta = (kpi_lucro_bruto_total / kpi_receita * 100) if kpi_receita > 0 else 0
-    
-    kpi_caixa = saldos_finais[-1] if saldos_finais else 0
-    media_saidas_mensais = abs(sum(saidas) / num_meses) if num_meses > 0 else 0
-    runway_meses = (kpi_caixa / media_saidas_mensais) if media_saidas_mensais > 0 else 0
-    
+
+    kpi_margem_ebitda = (kpi_ebitda / kpi_receita * 100) if kpi_receita > 0 else 0.0
+    kpi_margem_liquida = (kpi_lucroliq / kpi_receita * 100) if kpi_receita > 0 else 0.0
+    kpi_margem_bruta = (kpi_lucro_bruto_total / kpi_receita * 100) if kpi_receita > 0 else 0.0
+
+    kpi_caixa = saldos_finais[-1] if saldos_finais else 0.0
+    media_saidas_mensais = abs(sum(saidas) / num_meses) if num_meses > 0 else 0.0
+    runway_meses = (kpi_caixa / media_saidas_mensais) if media_saidas_mensais > 0 else 0.0
+
     burn_rate_operacional = abs(sum(sga)) / num_meses
-    media_cogs_pct = sum(cogs_pct) / num_meses if num_meses > 0 else 0
+    media_cogs_pct = sum(cogs_pct) / num_meses if num_meses > 0 else 0.0
 
     receitas_mensais_validas = [r for r in receita_liquida if r > 0]
     if len(receitas_mensais_validas) >= 2 and receitas_mensais_validas[0] > 0:
         primeiro_valor = receitas_mensais_validas[0]
         ultimo_valor = receitas_mensais_validas[-1]
-        anos_decorridos = num_meses / 12
+        anos_decorridos = num_meses / 12.0
         if anos_decorridos > 0:
             kpi_cagr = (((ultimo_valor / primeiro_valor) ** (1 / max(anos_decorridos, 0.25))) - 1) * 100
         else:
@@ -485,11 +645,11 @@ def processar_dados_transacionais(file, budget_file=None):
     divida_proxy = abs(min(saldos_finais)) if any(s < 0 for s in saldos_finais) else (abs(sum(saidas)) * 0.2)
     kpi_divida_ebitda = (divida_proxy / abs(kpi_ebitda)) if kpi_ebitda != 0 else 0.0
 
-    total_clientes_base = comercial_metrics['clientes_ativos'] if 'comercial_metrics' in locals() else 950
+    total_clientes_base = comercial_metrics['clientes_ativos']
     visitas_estimadas = total_clientes_base * num_meses
     kpi_receita_visita = (kpi_receita / visitas_estimadas) if visitas_estimadas > 0 else 0.0
 
-    total_servicos_prestados = len(df_dre) if 'df_dre' in locals() else 100
+    total_servicos_prestados = len(df_dre)
     kpi_margem_servico = (kpi_lucro_bruto_total / total_servicos_prestados) if total_servicos_prestados > 0 else 0.0
 
     kpis_dict = {
@@ -512,75 +672,85 @@ def processar_dados_transacionais(file, budget_file=None):
 
     insights_list = gerar_insights_cfo(kpis_dict, dre_dict)
 
-    # --- M1: SETORES (Visão Matricial Refatorada) ---
+    # --- M1: SETORES (Visão Matricial Mmm/AA) ---
     setores_resumo = []
-    total_setores_receita = 0
+    total_setores_receita = 0.0
     if df_setores is not None and not df_setores.empty:
+        df_setores = df_setores.copy()
+        df_setores['Receita'] = df_setores['Receita'].apply(_safe_float)
         setores_group = df_setores.groupby('Setor')['Receita'].sum().reset_index()
-        total_setores_receita = setores_group['Receita'].sum()
-        
-        setores_group['Percentual'] = (setores_group['Receita'] / total_setores_receita * 100) if total_setores_receita > 0 else 0
+        total_setores_receita = float(setores_group['Receita'].sum())
+
+        setores_group['Percentual'] = (setores_group['Receita'] / total_setores_receita * 100) if total_setores_receita > 0 else 0.0
         setores_group['Percentual_CSS'] = setores_group['Percentual'].apply(lambda x: f"{x:.1f}".replace(',', '.'))
-        
+
         valores_mensais_lista = []
-        col_tempo = 'Data' if 'Data' in df_setores.columns else ('Mês' if 'Mês' in df_setores.columns else 'Mes' if 'Mes' in df_setores.columns else None)
-        
+        col_tempo = next((c for c in ('Data', 'Mês', 'Mes') if c in df_setores.columns), None)
+
         if col_tempo:
-            df_setores[col_tempo] = pd.to_datetime(df_setores[col_tempo])
-            df_setores['Mes_Nome'] = df_setores[col_tempo].dt.month.map(meses_map)
-            
+            dt_set = _parse_datas(df_setores[col_tempo])
+            df_setores = df_setores.assign(_dt=dt_set)
+            valid_dt = df_setores['_dt'].notna()
+            df_setores['Mes_Nome'] = None
+            df_setores.loc[valid_dt, 'Mes_Nome'] = _formatar_mes_ano(df_setores.loc[valid_dt, '_dt'], MESES_MAP)
+
             for setor in setores_group['Setor']:
                 df_filtrado = df_setores[df_setores['Setor'] == setor]
                 valores_setor = []
                 for m in colunas_meses_com_acumulado:
                     if m == 'ACUMULADO':
-                        valores_setor.append(df_filtrado['Receita'].sum())
+                        valores_setor.append(float(df_filtrado['Receita'].sum()))
                     else:
                         val = df_filtrado[df_filtrado['Mes_Nome'] == m]['Receita'].sum()
-                        valores_setor.append(val)
+                        valores_setor.append(float(val))
                 valores_mensais_lista.append(valores_setor)
         else:
             for _ in range(len(setores_group)):
                 valores_mensais_lista.append([0.0] * len(colunas_meses_com_acumulado))
-                
+
         setores_group['valores_mensais'] = valores_mensais_lista
         setores_resumo = setores_group.sort_values(by='Receita', ascending=False).to_dict(orient='records')
 
-    # --- M1: COMERCIAL SaaS ---
-    comercial_metrics = {'churn_rate': 2.6, 'ltv_medio': 1850.0, 'inadimplencia': 1.8, 'clientes_ativos': 950}
-
-    # --- M4: PRODUTIVIDADE VETS (Visão Matricial Refatorada) ---
+    # --- M4: PRODUTIVIDADE VETS (Visão Matricial Mmm/AA) ---
     vets_resumo = []
     vets_mensal = []
     if df_vets is not None and not df_vets.empty:
+        df_vets = df_vets.copy()
+        for col_num in ('Meta_Faturamento', 'Realizado', 'Comissao'):
+            if col_num in df_vets.columns:
+                df_vets[col_num] = df_vets[col_num].apply(_safe_float)
+
         vets_group = df_vets.groupby('Veterinario')[['Meta_Faturamento', 'Realizado', 'Comissao']].sum().reset_index()
-        vets_group['Custo_Pct'] = (vets_group['Comissao'] / vets_group['Realizado'] * 100).fillna(0)
+        vets_group['Custo_Pct'] = (vets_group['Comissao'] / vets_group['Realizado'].replace(0, float('nan')) * 100).fillna(0.0)
         vets_resumo = vets_group.sort_values(by='Realizado', ascending=False).to_dict(orient='records')
 
-        if 'Mês' in df_vets.columns:
-            df_vets['Mês'] = pd.to_datetime(df_vets['Mês'])
-            df_vets['Mes_Nome'] = df_vets['Mês'].dt.month.map(meses_map)
-            
+        col_tempo_v = next((c for c in ('Mês', 'Mes', 'Data') if c in df_vets.columns), None)
+        if col_tempo_v:
+            dt_v = _parse_datas(df_vets[col_tempo_v])
+            df_vets = df_vets.assign(_dt=dt_v)
+            valid_v = df_vets['_dt'].notna()
+            df_vets['Mes_Nome'] = None
+            df_vets.loc[valid_v, 'Mes_Nome'] = _formatar_mes_ano(df_vets.loc[valid_v, '_dt'], MESES_MAP)
+
             for vet_nome, grupo_v in df_vets.groupby('Veterinario'):
                 metas_m = []
                 realizados_m = []
-                
                 for m in colunas_meses_com_acumulado:
                     if m == 'ACUMULADO':
-                        metas_m.append(grupo_v['Meta_Faturamento'].sum())
-                        realizados_m.append(grupo_v['Realizado'].sum())
+                        metas_m.append(float(grupo_v['Meta_Faturamento'].sum()))
+                        realizados_m.append(float(grupo_v['Realizado'].sum()))
                     else:
                         dados_mes = grupo_v[grupo_v['Mes_Nome'] == m]
-                        metas_m.append(dados_mes['Meta_Faturamento'].sum() if not dados_mes.empty else 0.0)
-                        realizados_m.append(dados_mes['Realizado'].sum() if not dados_mes.empty else 0.0)
-                        
+                        metas_m.append(float(dados_mes['Meta_Faturamento'].sum()) if not dados_mes.empty else 0.0)
+                        realizados_m.append(float(dados_mes['Realizado'].sum()) if not dados_mes.empty else 0.0)
+
                 vets_mensal.append({
                     'Veterinario': vet_nome,
                     'Metas_Mes': metas_m,
                     'Realizados_Mes': realizados_m
                 })
         else:
-            for vet_nome, grupo_v in df_vets.groupby('Veterinario'):
+            for vet_nome, _ in df_vets.groupby('Veterinario'):
                 vets_mensal.append({
                     'Veterinario': vet_nome,
                     'Metas_Mes': [0.0] * len(colunas_meses_com_acumulado),
@@ -608,7 +778,7 @@ def processar_dados_transacionais(file, budget_file=None):
 def home():
     resultados = None
     erro = None
-    
+
     if request.method == 'POST':
         file = request.files.get('arquivo_dados')
         budget_file = request.files.get('arquivo_budget')
@@ -619,7 +789,7 @@ def home():
                 erro = f"Erro ao processar arquivo: Verifique se as abas ('DRE', 'Fluxo_Caixa') estão corretas. Detalhe: {e}"
         else:
             erro = "Por favor, selecione um arquivo Excel (.xlsx) antes de processar."
-            
+
     return render_template('index.html', resultados=resultados, erro=erro)
 
 if __name__ == '__main__':

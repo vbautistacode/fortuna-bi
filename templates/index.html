@@ -1,4 +1,4 @@
-<!-- index.html -->
+<!-- templates/index.html -->
 <!DOCTYPE html>
 <html lang="pt" data-bs-theme="dark">
 <head>
@@ -26,8 +26,8 @@
         [data-bs-theme="dark"] .coluna-acumulada { background-color: #1f2937; border-left: 2px solid #30363d; }
         [data-bs-theme="dark"] .nav-link { color: #8b949e; }
         [data-bs-theme="dark"] .nav-link:hover, [data-bs-theme="dark"] .nav-link.active { background-color: #21262d; color: #f0f6fc !important; }
-        [data-bs-theme="dark"] .budget-detail-row td { background-color: #111827 !important; color: #9ca3af; }
-        [data-bs-theme="dark"] .budget-group-row:hover td { background-color: #21262d !important; }
+        [data-bs-theme="dark"] .sim-detail-row td { background-color: #111827 !important; color: #9ca3af; }
+        [data-bs-theme="dark"] .sim-group-row:hover td { background-color: #21262d !important; }
 
         [data-bs-theme="light"] body { background-color: #f8fafc; color: #1e293b; }
         [data-bs-theme="light"] .navbar-custom, [data-bs-theme="light"] .sidebar-custom { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
@@ -38,8 +38,8 @@
         [data-bs-theme="light"] .coluna-acumulada { background-color: #f1f5f9; border-left: 2px solid #cbd5e1; }
         [data-bs-theme="light"] .nav-link { color: #64748b; }
         [data-bs-theme="light"] .nav-link:hover, [data-bs-theme="light"] .nav-link.active { background-color: #e2e8f0; color: #0f172a !important; }
-        [data-bs-theme="light"] .budget-detail-row td { background-color: #f8fafc !important; color: #475569; }
-        [data-bs-theme="light"] .budget-group-row:hover td { background-color: #f1f5f9 !important; }
+        [data-bs-theme="light"] .sim-detail-row td { background-color: #f8fafc !important; color: #475569; }
+        [data-bs-theme="light"] .sim-group-row:hover td { background-color: #f1f5f9 !important; }
 
         .card-accent-purple { border-left: 4px solid #8b5cf6; }
         .card-accent-green { border-left: 4px solid #10b981; }
@@ -64,18 +64,28 @@
             transition: width 0.4s ease;
         }
 
-        .budget-group-row { cursor: pointer; }
-        .budget-chevron {
+        .sim-group-row { cursor: pointer; }
+        .sim-chevron {
             display: inline-block;
             transition: transform 0.2s ease;
         }
-        .budget-group-row.is-expanded .budget-chevron {
+        .sim-group-row.is-expanded .sim-chevron {
             transform: rotate(90deg);
         }
-        .budget-detail-row { display: none; }
-        .budget-detail-row.is-visible { display: table-row; }
+        .sim-detail-row { display: none; }
+        .sim-detail-row.is-visible { display: table-row; }
+        .sim-input {
+            max-width: 130px;
+            text-align: right;
+        }
         .btn-purple-brand { background-color: #8b5cf6; border-color: #8b5cf6; color: #fff; }
         .btn-purple-brand:hover { background-color: #7c3aed; border-color: #7c3aed; color: #fff; }
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background-color: inherit;
+        }
     </style>
 </head>
 <body class="layout-fluid">
@@ -123,12 +133,12 @@
                                     </li>
                                     <li class="nav-item w-100">
                                         <a href="#tabs-dre" class="nav-link" data-bs-toggle="tab">
-                                            <i class="ti ti-report-money nav-link-icon"></i> DRE & Caixa
+                                            <i class="ti ti-report-money nav-link-icon"></i> DRE &amp; Caixa
                                         </a>
                                     </li>
                                     <li class="nav-item w-100">
                                         <a href="#tabs-budget" class="nav-link" data-bs-toggle="tab">
-                                            <i class="ti ti-target-arrow nav-link-icon text-purple"></i> Budget Planning
+                                            <i class="ti ti-target nav-link-icon text-purple"></i> Budget Planning
                                         </a>
                                     </li>
                                     <li class="nav-item w-100">
@@ -142,7 +152,7 @@
                                 <ul class="nav nav-pills nav-vertical" data-bs-toggle="tabs">
                                     <li class="nav-item w-100">
                                         <a href="#tabs-m1" class="nav-link nav-link-premium" data-bs-toggle="tab">
-                                            <i class="ti ti-users nav-link-icon"></i> M1. Comercial & Setores
+                                            <i class="ti ti-users nav-link-icon"></i> M1. Comercial &amp; Setores
                                         </a>
                                     </li>
                                     <li class="nav-item w-100">
@@ -152,7 +162,7 @@
                                     </li>
                                     <li class="nav-item w-100">
                                         <a href="#tabs-m3" class="nav-link nav-link-premium" data-bs-toggle="tab">
-                                            <i class="ti ti-chart-arcs nav-link-icon"></i> M3. KPIs & OKRs
+                                            <i class="ti ti-chart-arcs nav-link-icon"></i> M3. KPIs &amp; OKRs
                                         </a>
                                     </li>
                                     <li class="nav-item w-100">
@@ -179,10 +189,10 @@
                                             </div>
                                         </div>
                                         <div class="col-md-5 d-flex align-items-center gap-3">
-                                            <div class="avatar bg-blue-lt flex-shrink-0"><i class="ti ti-target-arrow"></i></div>
+                                            <div class="avatar bg-blue-lt flex-shrink-0"><i class="ti ti-file-spreadsheet"></i></div>
                                             <div class="w-100">
                                                 <label class="form-label mb-1">
-                                                    Budget Planning (.xlsx) <span class="text-muted fw-normal fs-11">— opcional (ou aba Budget_Planning)</span>
+                                                    Budget Planning (.xlsx) <span class="text-muted fw-normal fs-11">— opcional (ou aba Budget/Orçam.)</span>
                                                 </label>
                                                 <input type="file" class="form-control form-control-sm" name="arquivo_budget" accept=".xlsx">
                                             </div>
@@ -209,20 +219,20 @@
                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
                                         <h2 class="page-title m-0">Dashboard Executivo</h2>
                                         <div class="d-flex gap-2">
-                                            <select id="filtro-periodo-dashboard" class="form-select form-select-sm" style="min-width: 170px;">
+                                            <select id="filtro-periodo-dashboard" class="form-select form-select-sm" style="min-width: 180px;">
                                                 <option value="all">Todos os Períodos</option>
                                                 {% for mes in resultados.meses %}
                                                     <option value="{{ loop.index0 }}" data-mes="{{ mes }}">{{ mes }}</option>
                                                 {% endfor %}
                                             </select>
+                                            {% if resultados.clinicas is defined and resultados.clinicas %}
                                             <select id="filtro-clinica-dashboard" class="form-select form-select-sm" style="min-width: 170px;">
                                                 <option value="all">Todas as Clínicas</option>
-                                                {% if resultados.clinicas is defined and resultados.clinicas %}
-                                                    {% for clinica in resultados.clinicas %}
-                                                        <option value="{{ clinica }}">{{ clinica }}</option>
-                                                    {% endfor %}
-                                                {% endif %}
+                                                {% for clinica in resultados.clinicas %}
+                                                    <option value="{{ clinica }}">{{ clinica }}</option>
+                                                {% endfor %}
                                             </select>
+                                            {% endif %}
                                         </div>
                                     </div>
 
@@ -231,22 +241,22 @@
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card card-accent-purple">
                                                 <div class="card-body py-3">
-                                                    <div class="subheader">Receita Líquida</div>
-                                                    <div class="h2 mb-0 mt-1">
+                                                    <div class="subheader" id="dkpi-rec-label">Receita Líquida</div>
+                                                    <div class="h2 mb-0 mt-1" id="dkpi-rec-val">
                                                         R$ {{ "{:,.2f}".format(resultados.kpis.receita_total).replace(',','X').replace('.',',').replace('X','.') }}
                                                     </div>
-                                                    <div class="text-muted fs-11 mt-1">Acumulado do período</div>
+                                                    <div class="text-muted fs-11 mt-1" id="dkpi-rec-sub">Acumulado do período</div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card card-accent-green">
                                                 <div class="card-body py-3">
-                                                    <div class="subheader">Margem EBITDA</div>
-                                                    <div class="h2 mb-0 mt-1 {% if resultados.kpis.margem_ebitda < 0 %}text-danger{% else %}text-green{% endif %}">
+                                                    <div class="subheader" id="dkpi-ebitda-label">Margem EBITDA</div>
+                                                    <div class="h2 mb-0 mt-1 {% if resultados.kpis.margem_ebitda < 0 %}text-danger{% else %}text-green{% endif %}" id="dkpi-ebitda-val">
                                                         {% if resultados.kpis.margem_ebitda > 0 %}+{% endif %}{{ "{:,.2f}".format(resultados.kpis.margem_ebitda).replace('.',',') }}%
                                                     </div>
-                                                    <div class="text-muted fs-11 mt-1">
+                                                    <div class="text-muted fs-11 mt-1" id="dkpi-ebitda-sub">
                                                         Margem Líq.: {{ "{:,.1f}".format(resultados.kpis.margem_liquida).replace('.',',') }}%
                                                     </div>
                                                 </div>
@@ -255,31 +265,24 @@
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card card-accent-blue">
                                                 <div class="card-body py-3">
-                                                    <div class="subheader">Burn Rate Operacional</div>
-                                                    <div class="h2 mb-0 mt-1">
+                                                    <div class="subheader" id="dkpi-burn-label">Burn Rate Operacional</div>
+                                                    <div class="h2 mb-0 mt-1" id="dkpi-burn-val">
                                                         R$ {{ "{:,.2f}".format(resultados.kpis.burn_rate).replace(',','X').replace('.',',').replace('X','.') }}
                                                     </div>
-                                                    <div class="text-muted fs-11 mt-1">Média mensal de SG&amp;A</div>
+                                                    <div class="text-muted fs-11 mt-1" id="dkpi-burn-sub">Média mensal de SG&amp;A</div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card card-accent-yellow">
                                                 <div class="card-body py-3">
-                                                    <div class="subheader">Autonomia de Caixa (Runway)</div>
-                                                    {% set runway_val = resultados.kpis.runway if resultados.kpis.runway is defined else (resultados.kpis.runway_meses if resultados.kpis.runway_meses is defined else none) %}
-                                                    {% if runway_val is not none %}
-                                                        {% if runway_val is number %}
-                                                            <div class="h2 mb-0 mt-1 {% if runway_val < 3 %}text-danger{% elif runway_val < 6 %}text-warning{% else %}text-green{% endif %}">
-                                                                {{ "{:,.1f}".format(runway_val).replace('.',',') }} meses
-                                                            </div>
-                                                        {% else %}
-                                                            <div class="h2 mb-0 mt-1">{{ runway_val }}</div>
-                                                        {% endif %}
-                                                    {% else %}
-                                                        <div class="h2 mb-0 mt-1 text-muted">—</div>
-                                                    {% endif %}
-                                                    <div class="text-muted fs-11 mt-1">Fôlego frente ao burn mensal</div>
+                                                    <div class="subheader" id="dkpi-cash-label">Autonomia de Caixa (Runway)</div>
+                                                    <div class="h2 mb-0 mt-1 {% if resultados.kpis.runway < 3 %}text-danger{% elif resultados.kpis.runway < 6 %}text-warning{% else %}text-green{% endif %}" id="dkpi-cash-val">
+                                                        {{ "{:,.1f}".format(resultados.kpis.runway).replace('.',',') }} meses
+                                                    </div>
+                                                    <div class="text-muted fs-11 mt-1" id="dkpi-cash-sub">
+                                                        Saldo final: R$ {{ "{:,.2f}".format(resultados.kpis.saldo_caixa).replace(',','X').replace('.',',').replace('X','.') }}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -287,17 +290,16 @@
 
                                     <!-- LINHA 1: Gráficos de Área e Colunas -->
                                     <div class="row row-deck row-cards mb-4">
-                                        <!-- Gráfico da Esquerda: Área com Gradiente -->
                                         <div class="col-lg-7">
                                             <div class="card shadow-sm" style="border-radius: 12px;">
                                                 <div class="card-body pb-0">
                                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                                         <div>
-                                                            <div class="fw-bold fs-3 mb-1">Evolução Receita vs EBITDA</div>
+                                                            <div class="fw-bold fs-3 mb-1">Evolução Receita Bruta vs EBITDA</div>
                                                             <div class="h1 mb-0 {% if resultados.kpis.margem_ebitda < 0 %}text-danger{% else %}text-green{% endif %}">
                                                                 {% if resultados.kpis.margem_ebitda > 0 %}+{% endif %}{{ "{:,.2f}".format(resultados.kpis.margem_ebitda).replace('.',',') }}%
                                                             </div>
-                                                            <div class="text-muted fs-5 mt-1"><i class="ti ti-trending-up"></i> Margem Média Acumulada</div>
+                                                            <div class="text-muted fs-5 mt-1"><i class="ti ti-trending-up"></i> Margem EBITDA Média Acumulada</div>
                                                         </div>
                                                     </div>
                                                     <div id="chart-area-gradient" style="min-height: 280px;"></div>
@@ -305,17 +307,16 @@
                                             </div>
                                         </div>
 
-                                        <!-- Gráfico da Direita: Colunas Duplas -->
                                         <div class="col-lg-5">
                                             <div class="card shadow-sm" style="border-radius: 12px;">
                                                 <div class="card-body pb-0">
                                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                                         <div>
-                                                            <div class="fw-bold fs-3 mb-1">Faturamento Gerado</div>
+                                                            <div class="fw-bold fs-3 mb-1">Faturamento Líquido Acumulado</div>
                                                             <div class="h1 mb-0">
                                                                 R$ {{ "{:,.2f}".format(resultados.kpis.receita_total).replace(',','X').replace('.',',').replace('X','.') }}
                                                             </div>
-                                                            <div class="text-muted fs-5 mt-1">Acumulado do Período</div>
+                                                            <div class="text-muted fs-5 mt-1">Barras: Receita Bruta vs EBITDA mensal</div>
                                                         </div>
                                                     </div>
                                                     <div id="chart-bar-columns" style="min-height: 280px;"></div>
@@ -437,131 +438,220 @@
                                 </div>
 
                                 <!-- ========================================== -->
-                                <!-- BUDGET PLANNING (ORÇADO vs REALIZADO)      -->
+                                <!-- BUDGET PLANNING (SIMULADOR + IMPORTADO)    -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-budget">
                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                                         <div>
                                             <h2 class="page-title m-0">
-                                                <i class="ti ti-target-arrow text-purple me-2"></i> Budget Planning — Orçado vs Realizado
+                                                <i class="ti ti-target text-purple me-2"></i>
+                                                {{ resultados.budget.titulo }}
                                             </h2>
-                                            <p class="text-muted mb-0 mt-1">Acompanhamento de desvios, % Atingido, Análise Vertical (%AV), benchmarks ideais (CREEV) e reduções necessárias por grupo.</p>
+                                            <p class="text-muted mb-0 mt-1">
+                                                Planejamento Orçado vs Realizado, Análise Vertical (%AV), benchmarks ideais (CREEV) e projeção de 6 meses.
+                                            </p>
                                         </div>
-                                        {% if resultados.budget is defined and resultados.budget %}
                                         <div class="d-flex align-items-center gap-2">
-                                            <span id="budget-origem-badge" class="badge bg-purple-lt">Origem: carregando...</span>
-                                            <select id="budget-period-select" class="form-select form-select-sm" style="min-width: 170px;"></select>
+                                            {% if resultados.budget.importado %}
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button" id="btn-budget-mode-imp" class="btn btn-purple-brand">
+                                                        <i class="ti ti-file-spreadsheet me-1"></i> Planilha ({{ resultados.budget.importado.aba }})
+                                                    </button>
+                                                    <button type="button" id="btn-budget-mode-sim" class="btn btn-outline-secondary">
+                                                        <i class="ti ti-calculator me-1"></i> Simulador FP&amp;A
+                                                    </button>
+                                                </div>
+                                            {% else %}
+                                                <span class="badge bg-purple-lt">Modo: Simulador Automático (DRE)</span>
+                                            {% endif %}
                                         </div>
-                                        {% endif %}
                                     </div>
 
-                                    {% if resultados.budget is defined and resultados.budget %}
-                                        <!-- KPIs Dinâmicos do Budget -->
-                                        <div class="row row-deck row-cards mb-4" id="budget-kpi-cards">
-                                            <div class="col-sm-6 col-lg-3">
-                                                <div class="card card-accent-purple">
-                                                    <div class="card-body py-3">
-                                                        <div class="subheader">Receita (Real vs Orçado)</div>
-                                                        <div class="h2 mb-0 mt-1" id="bkpi-rec-val">—</div>
-                                                        <div class="text-muted fs-11 mt-1" id="bkpi-rec-sub">Atingimento: —</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-lg-3">
-                                                <div class="card card-accent-orange">
-                                                    <div class="card-body py-3">
-                                                        <div class="subheader">Custos &amp; Despesas</div>
-                                                        <div class="h2 mb-0 mt-1" id="bkpi-desp-val">—</div>
-                                                        <div class="text-muted fs-11 mt-1" id="bkpi-desp-sub">Desvio: —</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-lg-3">
-                                                <div class="card card-accent-green">
-                                                    <div class="card-body py-3">
-                                                        <div class="subheader">Resultado / EBITDA</div>
-                                                        <div class="h2 mb-0 mt-1" id="bkpi-res-val">—</div>
-                                                        <div class="text-muted fs-11 mt-1" id="bkpi-res-sub">Orçado: —</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-lg-3">
-                                                <div class="card card-accent-yellow">
-                                                    <div class="card-body py-3">
-                                                        <div class="subheader">Runway &amp; Redução Necessária</div>
-                                                        <div class="h2 mb-0 mt-1" id="bkpi-runway-val">—</div>
-                                                        <div class="text-muted fs-11 mt-1" id="bkpi-runway-sub">Ajuste mensal: —</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                    {% if resultados.budget.aviso_importacao %}
+                                    <div class="alert alert-warning d-flex align-items-center gap-2 mb-3 py-2">
+                                        <i class="ti ti-alert-triangle flex-shrink-0"></i>
+                                        <span>{{ resultados.budget.aviso_importacao }}</span>
+                                    </div>
+                                    {% endif %}
 
-                                        <!-- Gráficos ApexCharts Budget Planning -->
+                                    <!-- ============================== -->
+                                    <!-- VISÃO 1: PLANILHA IMPORTADA    -->
+                                    <!-- ============================== -->
+                                    <div id="budget-view-importado" {% if not resultados.budget.importado %}style="display:none;"{% endif %}>
+                                        <!-- KPIs da Planilha Importada -->
+                                        <div class="row row-deck row-cards mb-4" id="budget-imp-kpis"></div>
+
+                                        <!-- Gráficos da Planilha Importada -->
                                         <div class="row row-deck row-cards mb-4">
                                             <div class="col-lg-7">
                                                 <div class="card shadow-sm" style="border-radius: 12px;">
                                                     <div class="card-header border-bottom-0 pb-0">
-                                                        <h3 class="card-title fw-bold">Previsto vs Realizado por Grupo</h3>
+                                                        <h3 class="card-title fw-bold" id="budget-imp-chart1-title">Orçado vs Realizado (Total P vs Total R)</h3>
                                                     </div>
                                                     <div class="card-body pb-1">
-                                                        <div id="chart-budget-comparativo" style="min-height: 300px;"></div>
+                                                        <div id="chart-budget-imp-main" style="min-height: 300px;"></div>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col-lg-5">
                                                 <div class="card shadow-sm" style="border-radius: 12px;">
                                                     <div class="card-header border-bottom-0 pb-0">
-                                                        <h3 class="card-title fw-bold">%AV Realizado vs Benchmark Ideal</h3>
+                                                        <h3 class="card-title fw-bold">%AV Realizado vs Ideal (Despesas)</h3>
                                                     </div>
                                                     <div class="card-body pb-1">
-                                                        <div id="chart-budget-av" style="min-height: 300px;"></div>
+                                                        <div id="chart-budget-imp-av" style="min-height: 300px;"></div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <!-- Tabela Resumo por Grupo -->
+                                        <!-- Tabela da Planilha Importada -->
                                         <div class="card mb-4">
-                                            <div class="card-header d-flex justify-content-between align-items-center">
-                                                <h3 class="card-title m-0 fw-bold">Resumo por Grupo Orçamentário</h3>
+                                            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                <h3 class="card-title m-0 fw-bold" id="budget-imp-table-title">Demonstrativo Orçamentário</h3>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <label class="form-label m-0 text-muted fs-11" for="budget-imp-view-select">Visualização:</label>
+                                                    <select id="budget-imp-view-select" class="form-select form-select-sm" style="min-width: 185px;"></select>
+                                                </div>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-vcenter table-sm card-table mb-0">
+                                                    <thead id="budget-imp-thead"></thead>
+                                                    <tbody id="budget-imp-tbody"></tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- ============================== -->
+                                    <!-- VISÃO 2: SIMULADOR FP&A        -->
+                                    <!-- ============================== -->
+                                    <div id="budget-view-simulador" {% if resultados.budget.importado %}style="display:none;"{% endif %}>
+                                        <!-- Controles do Simulador -->
+                                        <div class="card mb-4">
+                                            <div class="card-body py-3">
+                                                <div class="row g-3 align-items-center">
+                                                    <div class="col-md-4">
+                                                        <label class="form-label mb-1" for="sim-ref-select">Base de Comparação (Realizado)</label>
+                                                        <select id="sim-ref-select" class="form-select form-select-sm"></select>
+                                                    </div>
+                                                    <div class="col-md-5">
+                                                        <label class="form-label mb-1" for="sim-growth-range">
+                                                            Meta de Crescimento de Receita (sobre Média Mensal): <strong class="text-purple" id="sim-growth-label">+15,0%</strong>
+                                                        </label>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <input type="range" id="sim-growth-range" class="form-range" min="-30" max="100" step="1">
+                                                            <input type="number" id="sim-growth-input" class="form-control form-control-sm" style="width: 82px;" step="0.5">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3 text-md-end">
+                                                        <button type="button" id="btn-sim-reset" class="btn btn-sm btn-outline-secondary">
+                                                            <i class="ti ti-refresh me-1"></i> Restaurar Padrões
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- KPI Cards Dinâmicos do Simulador -->
+                                        <div class="row row-deck row-cards mb-4">
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-purple">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader" id="skpi-rec-label">Receita (Real vs Prev.)</div>
+                                                        <div class="h2 mb-0 mt-1" id="skpi-rec-val">—</div>
+                                                        <div class="text-muted fs-11 mt-1" id="skpi-rec-sub">Prev.: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-orange">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader">Despesas Totais</div>
+                                                        <div class="h2 mb-0 mt-1" id="skpi-desp-val">—</div>
+                                                        <div class="text-muted fs-11 mt-1" id="skpi-desp-sub">Prev.: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-green">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader">Lucro / Resultado</div>
+                                                        <div class="h2 mb-0 mt-1" id="skpi-lucro-val">—</div>
+                                                        <div class="text-muted fs-11 mt-1" id="skpi-lucro-sub">Prev.: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-yellow">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader">Runway &amp; Redução p/ Meta</div>
+                                                        <div class="h2 mb-0 mt-1" id="skpi-runway-val">
+                                                            {{ "{:,.1f}".format(resultados.kpis.runway).replace('.',',') }} meses
+                                                        </div>
+                                                        <div class="text-muted fs-11 mt-1" id="skpi-red-sub">Redução necessária: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Gráficos do Simulador -->
+                                        <div class="row row-deck row-cards mb-4">
+                                            <div class="col-lg-7">
+                                                <div class="card shadow-sm" style="border-radius: 12px;">
+                                                    <div class="card-header border-bottom-0 pb-0">
+                                                        <h3 class="card-title fw-bold">Projeção Orçamentária (Próximos 6 Meses)</h3>
+                                                    </div>
+                                                    <div class="card-body pb-1">
+                                                        <div id="chart-sim-proj" style="min-height: 300px;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-5">
+                                                <div class="card shadow-sm" style="border-radius: 12px;">
+                                                    <div class="card-header border-bottom-0 pb-0">
+                                                        <h3 class="card-title fw-bold">%AV Realizado vs Ideal (CREEV)</h3>
+                                                    </div>
+                                                    <div class="card-body pb-1">
+                                                        <div id="chart-sim-av" style="min-height: 300px;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Tabela Expansível e Editável do Simulador -->
+                                        <div class="card mb-4">
+                                            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <h3 class="card-title m-0 fw-bold">Orçado vs Realizado por Grupo e Conta</h3>
+                                                    <span class="text-muted fs-11">Clique em um grupo para expandir os serviços e editar o Previsto Mensal.</span>
+                                                </div>
                                                 <div class="d-flex gap-2">
-                                                    <button type="button" id="btn-budget-expand-all" class="btn btn-sm btn-outline-secondary">Expandir todas</button>
-                                                    <button type="button" id="btn-budget-collapse-all" class="btn btn-sm btn-outline-secondary">Recolher todas</button>
+                                                    <button type="button" id="btn-sim-expand-all" class="btn btn-sm btn-outline-secondary">Expandir todos</button>
+                                                    <button type="button" id="btn-sim-collapse-all" class="btn btn-sm btn-outline-secondary">Recolher todos</button>
                                                 </div>
                                             </div>
                                             <div class="table-responsive">
                                                 <table class="table table-vcenter table-sm card-table mb-0">
                                                     <thead>
                                                         <tr>
-                                                            <th>Grupo / Conta</th>
-                                                            <th class="text-end">Orçado (R$)</th>
-                                                            <th class="text-end">Realizado (R$)</th>
+                                                            <th>Grupo / Serviço</th>
+                                                            <th class="text-end" id="sim-col-prev-hdr">Previsto Mensal</th>
+                                                            <th class="text-end" id="sim-col-real-hdr">Realizado</th>
                                                             <th class="text-end">Desvio (R$)</th>
-                                                            <th class="text-end">Desvio %</th>
-                                                            <th class="text-end">% Atingido</th>
+                                                            <th class="text-end">% Ating.</th>
                                                             <th class="text-end">%AV Real.</th>
                                                             <th class="text-end">Meta Ideal</th>
-                                                            <th class="text-end">Ajuste / Redução</th>
+                                                            <th class="text-end">Dif. (p.p.)</th>
+                                                            <th class="text-end">Ajuste p/ Meta</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody id="budget-table-body">
-                                                        <tr>
-                                                            <td colspan="9" class="text-center text-muted py-4">Carregando dados orçamentários...</td>
-                                                        </tr>
-                                                    </tbody>
+                                                    <tbody id="sim-table-body"></tbody>
+                                                    <tfoot id="sim-table-foot"></tfoot>
                                                 </table>
                                             </div>
                                         </div>
-                                    {% else %}
-                                        <div class="card card-accent-purple">
-                                            <div class="card-body p-4">
-                                                <h3 class="card-title mb-2">Módulo pronto — aguardando dados de orçamento do backend</h3>
-                                                <p class="text-muted mb-0">
-                                                    Envie uma planilha dedicada no campo <strong>Budget Planning (.xlsx)</strong>, adicione uma aba chamada <code>Budget_Planning</code> na Base Transacional Master ou ative o retorno de <code>resultados.budget</code> no <code>app.py</code> (modo estimativa automática via DRE).
-                                                </p>
-                                            </div>
-                                        </div>
-                                    {% endif %}
+                                    </div>
                                 </div>
 
                                 <!-- ========================================== -->
@@ -736,7 +826,6 @@
                                         M3. Indicadores de CREEV<span class="text-muted fs-5 fw-normal"> (Crescimento, Rentabilidade, Eficiência, Endividamento e Valuation)</span>
                                     </h2>
 
-                                    <!-- Linha 1: Crescimento, Rentabilidade e Endividamento -->
                                     <div class="row row-deck row-cards mb-3">
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card p-3 text-center card-accent-purple">
@@ -764,13 +853,12 @@
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card p-3 text-center card-accent-blue">
                                                 <div class="subheader mb-1">Valuation (EV / EBITDA)</div>
-                                                <div class="h2 text-blue mb-0">{{ "{:,.1f}".format(resultados.kpis.ev_ebitda if resultados.kpis.ev_ebitda is defined else 6.5).replace('.',',') }}x</div>
+                                                <div class="h2 text-blue mb-0">6.5x</div>
                                                 <span class="text-muted fs-10 mt-1">Múltiplo de Mercado Est.</span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- Linha 2: Margens de Eficiência e OKRs Veterinários -->
                                     <div class="row row-deck row-cards mb-4">
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card p-3 text-center">
@@ -812,7 +900,6 @@
                                     <h2 class="page-title mb-4"><i class="ti ti-stethoscope text-warning me-2"></i> M4. Produtividade &amp; Eficiência da Equipe Clínica</h2>
                                     <p class="text-muted mb-4">Acompanhe a evolução de metas mês a mês e o custo percentual das comissões pagas frente à receita gerada por cada profissional.</p>
 
-                                    <!-- TABELA 1: Evolução Mensal -->
                                     <h3 class="card-title mb-3">Evolução Mensal (Realizado vs Meta)</h3>
                                     <div class="card mb-4">
                                         <div class="table-responsive">
@@ -831,11 +918,9 @@
                                                     <tr>
                                                         <td class="fw-bold">{{ v.Veterinario }}</td>
                                                         {% for i in range(resultados.meses | length) %}
-                                                            {% set real_m = v.Realizados_Mes[i] if i < (v.Realizados_Mes | length) else 0 %}
-                                                            {% set meta_m = v.Metas_Mes[i] if i < (v.Metas_Mes | length) else 0 %}
-                                                            <td class="text-end">R$ {{ "{:,.2f}".format(real_m).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                            <td class="text-end">R$ {{ "{:,.2f}".format(v.Realizados_Mes[i]).replace(',','X').replace('.',',').replace('X','.') }}</td>
                                                             <td class="text-end">
-                                                                {% set ating = (real_m / meta_m * 100) if meta_m > 0 else 0 %}
+                                                                {% set ating = (v.Realizados_Mes[i] / v.Metas_Mes[i] * 100) if v.Metas_Mes[i] > 0 else 0 %}
                                                                 <span class="badge {% if ating >= 100 %}bg-green-lt{% else %}bg-orange-lt{% endif %}">
                                                                     {{ "{:,.1f}".format(ating).replace('.',',') }}%
                                                                 </span>
@@ -848,7 +933,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- TABELA 2: Fechamento Acumulado -->
                                     <h3 class="card-title mb-3">Consolidado Acumulado &amp; Eficiência de Custos</h3>
                                     <div class="card mb-4">
                                         <div class="table-responsive">
@@ -889,16 +973,22 @@
 
                             </div>
 
-                            <!-- JSONs Seguros para JS -->
+                            <!-- JSONs exatos vindos do app.py -->
                             <script type="application/json" id="dashboard-data-json">{{ {
-                                "meses_originais": (resultados.meses_originais if resultados.meses_originais is defined else resultados.meses),
+                                "meses_originais": resultados.meses_originais,
                                 "meses": resultados.meses,
                                 "receita": resultados.grafico_receita,
-                                "ebitda": resultados.grafico_ebitda
+                                "ebitda": resultados.grafico_ebitda,
+                                "kpis": resultados.kpis,
+                                "dre": {
+                                    "receita_liquida": resultados.dre['RECEITA LÍQUIDA'],
+                                    "margem_ebitda": resultados.dre['Margem EBITDA (%)'],
+                                    "margem_liquida": resultados.dre['Margem Líquida (%)'],
+                                    "sga": resultados.dre['Despesas Operacionais (SG&A)']
+                                },
+                                "fc_saldo_final": resultados.fc['SALDO FINAL']
                             } | tojson }}</script>
-                            {% if resultados.budget is defined and resultados.budget %}
                             <script type="application/json" id="budget-data-json">{{ resultados.budget | tojson }}</script>
-                            {% endif %}
                             {% endif %}
                         </div>
                     </div>
@@ -916,44 +1006,31 @@
             const themeIcon = document.getElementById('theme-icon');
             const themeText = document.getElementById('theme-text');
 
-            // Helpers de formatação pt-BR
+            // Helpers pt-BR
             const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
             const fmtBRL = (v) => (typeof v === 'number' && isFinite(v)) ? brlFmt.format(v) : '—';
             const fmtBRLShort = (v) => (typeof v === 'number' && isFinite(v)) ? 'R$ ' + Math.round(v).toLocaleString('pt-BR') : '—';
-            const fmtPct = (v) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(1).replace('.', ',') + '%' : '—';
-            const toNum = (v) => {
-                if (typeof v === 'number') return isFinite(v) ? v : null;
-                if (typeof v === 'string') {
-                    const cleaned = v.replace(/[R$\s%]/g, '').replace(/\./g, '').replace(',', '.');
-                    const n = parseFloat(cleaned);
-                    return isFinite(n) ? n : null;
-                }
-                return null;
-            };
-            const pick = (obj, keys, fallback = null) => {
-                if (!obj || typeof obj !== 'object') return fallback;
-                for (const k of keys) {
-                    if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k];
-                }
-                return fallback;
+            const fmtPct = (v, dec = 1) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(dec).replace('.', ',') + '%' : '—';
+            const fmtSignedPct = (v, dec = 1) => {
+                if (typeof v !== 'number' || !isFinite(v)) return '—';
+                return (v > 0 ? '+' : '') + v.toFixed(dec).replace('.', ',') + '%';
             };
             const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => (
                 { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
             ));
 
-            // 1. Restaura preferência de tema salva
+            // 1. Tema claro/escuro persistido
             function aplicarTemaUI(isDark) {
                 htmlTag.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
                 if (themeIcon) themeIcon.className = isDark ? 'ti ti-sun' : 'ti ti-moon';
                 if (themeText) themeText.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
             }
-
             const savedTheme = localStorage.getItem('pf_bi_theme');
             if (savedTheme === 'light' || savedTheme === 'dark') {
                 aplicarTemaUI(savedTheme === 'dark');
             }
 
-            // 2. Aplica largura das barras de progresso (M1) a partir de data-width
+            // 2. Aplica largura das barras de progresso (M1) a partir de data-width (Percentual_CSS)
             document.querySelectorAll('.progress-bar[data-width]').forEach(bar => {
                 const raw = (bar.getAttribute('data-width') || '').trim();
                 if (!raw) return;
@@ -962,13 +1039,16 @@
                 bar.style.width = val;
             });
 
-            // 3. Instâncias globais dos gráficos ApexCharts
+            // 3. Instâncias ApexCharts globais
             let chartAreaInstance = null;
             let chartBarInstance = null;
-            let chartBudgetCompInstance = null;
-            let chartBudgetAvInstance = null;
+            let chartImpMainInstance = null;
+            let chartImpAvInstance = null;
+            let chartSimProjInstance = null;
+            let chartSimAvInstance = null;
 
-            function getThemeTokens(isDark) {
+            function getThemeTokens() {
+                const isDark = htmlTag.getAttribute('data-bs-theme') === 'dark';
                 return {
                     textColor: isDark ? '#8b949e' : '#64748b',
                     gridColor: isDark ? '#30363d' : '#e2e8f0',
@@ -976,8 +1056,8 @@
                 };
             }
 
-            function atualizarCoresGraficos(isDark) {
-                const { textColor, gridColor, tooltipTheme } = getThemeTokens(isDark);
+            function atualizarCoresGraficos() {
+                const { textColor, gridColor, tooltipTheme } = getThemeTokens();
 
                 if (chartAreaInstance) {
                     chartAreaInstance.updateOptions({
@@ -988,7 +1068,6 @@
                         tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
                     });
                 }
-
                 if (chartBarInstance) {
                     chartBarInstance.updateOptions({
                         xaxis: { labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
@@ -997,26 +1076,26 @@
                         tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
                     });
                 }
-
-                if (chartBudgetCompInstance) {
-                    chartBudgetCompInstance.updateOptions({
+                [chartImpMainInstance, chartSimProjInstance].forEach(ch => {
+                    if (!ch) return;
+                    ch.updateOptions({
                         xaxis: { labels: { style: { colors: textColor } } },
                         yaxis: { labels: { style: { colors: textColor }, formatter: fmtBRLShort } },
                         grid: { borderColor: gridColor, strokeDashArray: 4 },
                         legend: { labels: { colors: textColor } },
                         tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
                     });
-                }
-
-                if (chartBudgetAvInstance) {
-                    chartBudgetAvInstance.updateOptions({
+                });
+                [chartImpAvInstance, chartSimAvInstance].forEach(ch => {
+                    if (!ch) return;
+                    ch.updateOptions({
                         xaxis: { labels: { style: { colors: textColor }, formatter: (v) => fmtPct(v) } },
                         yaxis: { labels: { style: { colors: textColor } } },
                         grid: { borderColor: gridColor, strokeDashArray: 4 },
                         legend: { labels: { colors: textColor } },
                         tooltip: { theme: tooltipTheme, y: { formatter: (v) => fmtPct(v) } }
                     });
-                }
+                });
             }
 
             if (btnToggle) {
@@ -1024,11 +1103,11 @@
                     const isDarkNow = htmlTag.getAttribute('data-bs-theme') !== 'dark';
                     aplicarTemaUI(isDarkNow);
                     localStorage.setItem('pf_bi_theme', isDarkNow ? 'dark' : 'light');
-                    atualizarCoresGraficos(isDarkNow);
+                    atualizarCoresGraficos();
                 });
             }
 
-            // 4. Inicialização dos Gráficos do Dashboard + Filtro de Período
+            // 4. Dashboard Executivo
             let dashboardData = null;
             const dashJsonEl = document.getElementById('dashboard-data-json');
             if (dashJsonEl) {
@@ -1037,8 +1116,7 @@
             }
 
             function renderDashboardCharts(meses, receita, ebitda) {
-                const isDark = htmlTag.getAttribute('data-bs-theme') === 'dark';
-                const { textColor, gridColor, tooltipTheme } = getThemeTokens(isDark);
+                const { textColor, gridColor, tooltipTheme } = getThemeTokens();
                 const colors = ['#f59e0b', '#8b5cf6'];
 
                 const chartAreaEl = document.getElementById('chart-area-gradient');
@@ -1046,14 +1124,14 @@
                     if (chartAreaInstance) {
                         chartAreaInstance.updateOptions({ xaxis: { categories: meses } });
                         chartAreaInstance.updateSeries([
-                            { name: 'Receita', data: receita },
+                            { name: 'Receita Bruta', data: receita },
                             { name: 'EBITDA', data: ebitda }
                         ]);
                     } else {
                         chartAreaInstance = new ApexCharts(chartAreaEl, {
                             chart: { type: 'area', height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
                             series: [
-                                { name: 'Receita', data: receita },
+                                { name: 'Receita Bruta', data: receita },
                                 { name: 'EBITDA', data: ebitda }
                             ],
                             xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
@@ -1075,14 +1153,14 @@
                     if (chartBarInstance) {
                         chartBarInstance.updateOptions({ xaxis: { categories: meses } });
                         chartBarInstance.updateSeries([
-                            { name: 'Receita', data: receita },
+                            { name: 'Receita Bruta', data: receita },
                             { name: 'EBITDA', data: ebitda }
                         ]);
                     } else {
                         chartBarInstance = new ApexCharts(chartBarEl, {
                             chart: { type: 'bar', height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
                             series: [
-                                { name: 'Receita', data: receita },
+                                { name: 'Receita Bruta', data: receita },
                                 { name: 'EBITDA', data: ebitda }
                             ],
                             xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
@@ -1100,7 +1178,7 @@
             }
 
             if (dashboardData) {
-                renderDashboardCharts(dashboardData.meses_originais || [], dashboardData.receita || [], dashboardData.ebitda || []);
+                renderDashboardCharts(dashboardData.meses_originais, dashboardData.receita, dashboardData.ebitda);
             }
 
             const filtroPeriodoDash = document.getElementById('filtro-periodo-dashboard');
@@ -1114,215 +1192,299 @@
                         });
                     }
 
-                    const mesesOrig = dashboardData.meses_originais || [];
-                    const recOrig = dashboardData.receita || [];
-                    const ebitdaOrig = dashboardData.ebitda || [];
+                    const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+                    const ebValEl = document.getElementById('dkpi-ebitda-val');
+                    const cashValEl = document.getElementById('dkpi-cash-val');
+
                     if (val === 'all') {
-                        renderDashboardCharts(mesesOrig, recOrig, ebitdaOrig);
+                        const k = dashboardData.kpis;
+                        setTxt('dkpi-rec-label', 'Receita Líquida');
+                        setTxt('dkpi-rec-val', fmtBRL(k.receita_total));
+                        setTxt('dkpi-rec-sub', 'Acumulado do período');
+
+                        setTxt('dkpi-ebitda-label', 'Margem EBITDA');
+                        setTxt('dkpi-ebitda-val', fmtSignedPct(k.margem_ebitda, 2));
+                        if (ebValEl) ebValEl.className = `h2 mb-0 mt-1 ${k.margem_ebitda < 0 ? 'text-danger' : 'text-green'}`;
+                        setTxt('dkpi-ebitda-sub', `Margem Líq.: ${fmtPct(k.margem_liquida)}`);
+
+                        setTxt('dkpi-burn-label', 'Burn Rate Operacional');
+                        setTxt('dkpi-burn-val', fmtBRL(k.burn_rate));
+                        setTxt('dkpi-burn-sub', 'Média mensal de SG&A');
+
+                        setTxt('dkpi-cash-label', 'Autonomia de Caixa (Runway)');
+                        setTxt('dkpi-cash-val', `${k.runway.toFixed(1).replace('.', ',')} meses`);
+                        if (cashValEl) cashValEl.className = `h2 mb-0 mt-1 ${k.runway < 3 ? 'text-danger' : (k.runway < 6 ? 'text-warning' : 'text-green')}`;
+                        setTxt('dkpi-cash-sub', `Saldo final: ${fmtBRL(k.saldo_caixa)}`);
+
+                        renderDashboardCharts(dashboardData.meses_originais, dashboardData.receita, dashboardData.ebitda);
                     } else {
-                        const selectedOption = this.options[this.selectedIndex];
-                        const mesNome = selectedOption ? selectedOption.getAttribute('data-mes') : '';
-                        const chartIdx = mesesOrig.indexOf(mesNome);
+                        const idx = parseInt(val, 10);
+                        const mesNome = dashboardData.meses[idx];
+                        const rl = dashboardData.dre.receita_liquida[idx];
+                        const meb = dashboardData.dre.margem_ebitda[idx];
+                        const ml = dashboardData.dre.margem_liquida[idx];
+                        const sga = Math.abs(dashboardData.dre.sga[idx]);
+                        const saldo = dashboardData.fc_saldo_final[idx];
+
+                        setTxt('dkpi-rec-label', `Receita Líquida (${mesNome})`);
+                        setTxt('dkpi-rec-val', fmtBRL(rl));
+                        setTxt('dkpi-rec-sub', mesNome === 'ACUMULADO' ? 'Total consolidado' : 'Resultado do mês');
+
+                        setTxt('dkpi-ebitda-label', `Margem EBITDA (${mesNome})`);
+                        setTxt('dkpi-ebitda-val', fmtSignedPct(meb, 2));
+                        if (ebValEl) ebValEl.className = `h2 mb-0 mt-1 ${meb < 0 ? 'text-danger' : 'text-green'}`;
+                        setTxt('dkpi-ebitda-sub', `Margem Líq.: ${fmtPct(ml)}`);
+
+                        setTxt('dkpi-burn-label', `SG&A (${mesNome})`);
+                        setTxt('dkpi-burn-val', fmtBRL(sga));
+                        setTxt('dkpi-burn-sub', mesNome === 'ACUMULADO' ? 'Despesa fixa acumulada' : 'Despesa fixa do mês');
+
+                        setTxt('dkpi-cash-label', `Saldo de Caixa (${mesNome})`);
+                        setTxt('dkpi-cash-val', fmtBRL(saldo));
+                        if (cashValEl) cashValEl.className = `h2 mb-0 mt-1 ${saldo < 0 ? 'text-danger' : 'text-green'}`;
+                        setTxt('dkpi-cash-sub', mesNome === 'ACUMULADO' ? 'Posição final acumulada' : `Posição ao fim de ${mesNome}`);
+
+                        const chartIdx = dashboardData.meses_originais.indexOf(mesNome);
                         if (chartIdx >= 0) {
-                            renderDashboardCharts([mesesOrig[chartIdx]], [recOrig[chartIdx]], [ebitdaOrig[chartIdx]]);
+                            renderDashboardCharts(
+                                [dashboardData.meses_originais[chartIdx]],
+                                [dashboardData.receita[chartIdx]],
+                                [dashboardData.ebitda[chartIdx]]
+                            );
                         } else {
-                            renderDashboardCharts(mesesOrig, recOrig, ebitdaOrig);
+                            renderDashboardCharts(dashboardData.meses_originais, dashboardData.receita, dashboardData.ebitda);
                         }
                     }
                 });
             }
 
-            // 5. Budget Planning (dados via #budget-data-json)
+            // 5. BUDGET PLANNING — alinhado 1:1 com app.py
             let budgetData = null;
-            let budgetRenderedPeriod = null;
-            let budgetDirty = true;
-
             const budgetJsonEl = document.getElementById('budget-data-json');
             if (budgetJsonEl) {
                 try { budgetData = JSON.parse(budgetJsonEl.textContent); }
                 catch (err) { console.warn('Erro ao ler budget-data-json:', err); }
             }
 
-            function getBudgetPeriodObj(periodKey) {
-                if (!budgetData) return null;
-                const map = budgetData.periodos || budgetData.por_periodo || {};
-                return map[periodKey] || null;
-            }
+            let activeBudgetSubView = (budgetData && budgetData.importado) ? 'importado' : 'simulador';
+            let budgetNeedsChartRender = true;
 
-            function normalizeBudgetGroups(periodObj) {
-                const rawGroups = pick(periodObj, ['grupos', 'resumo_grupos', 'tabela_grupos', 'resumo'], []);
-                const rawAccounts = pick(periodObj, ['contas', 'detalhamento', 'analitico', 'itens'], []);
+            const isBudgetTabVisible = () => {
+                const p = document.getElementById('tabs-budget');
+                return Boolean(p && p.classList.contains('active'));
+            };
 
-                const accountsByGroup = {};
-                if (Array.isArray(rawAccounts)) {
-                    rawAccounts.forEach(acc => {
-                        const gName = pick(acc, ['grupo', 'Grupo', 'categoria', 'Categoria'], 'Outros');
-                        if (!accountsByGroup[gName]) accountsByGroup[gName] = [];
-                        accountsByGroup[gName].push(acc);
-                    });
+            // Toggle Importado <-> Simulador
+            const btnModeImp = document.getElementById('btn-budget-mode-imp');
+            const btnModeSim = document.getElementById('btn-budget-mode-sim');
+            const viewImp = document.getElementById('budget-view-importado');
+            const viewSim = document.getElementById('budget-view-simulador');
+
+            function switchBudgetSubView(mode) {
+                activeBudgetSubView = mode;
+                if (viewImp) viewImp.style.display = (mode === 'importado') ? 'block' : 'none';
+                if (viewSim) viewSim.style.display = (mode === 'simulador') ? 'block' : 'none';
+                if (btnModeImp && btnModeSim) {
+                    btnModeImp.className = (mode === 'importado') ? 'btn btn-purple-brand' : 'btn btn-outline-secondary';
+                    btnModeSim.className = (mode === 'simulador') ? 'btn btn-purple-brand' : 'btn btn-outline-secondary';
                 }
-
-                if (!Array.isArray(rawGroups)) return [];
-                return rawGroups.map(g => {
-                    const nome = pick(g, ['grupo', 'Grupo', 'nome', 'categoria', 'descricao'], 'Grupo');
-                    const orcado = toNum(pick(g, ['orcado', 'previsto', 'budget', 'meta', 'valor_orcado', 'Orcado', 'Previsto']));
-                    const realizado = toNum(pick(g, ['realizado', 'actual', 'valor_realizado', 'Realizado']));
-                    let desvio = toNum(pick(g, ['desvio', 'desvio_abs', 'desvio_rs', 'variacao', 'Desvio']));
-                    if (desvio === null && orcado !== null && realizado !== null) desvio = realizado - orcado;
-                    let desvioPct = toNum(pick(g, ['desvio_pct', 'desvio_percentual', 'variacao_pct', 'Desvio_Pct']));
-                    if (desvioPct === null && desvio !== null && orcado && orcado !== 0) desvioPct = (desvio / Math.abs(orcado)) * 100;
-                    let atingido = toNum(pick(g, ['atingido_pct', 'pct_atingido', 'atingimento', 'Atingido_Pct']));
-                    if (atingido === null && realizado !== null && orcado && orcado !== 0) atingido = (realizado / orcado) * 100;
-                    const avPct = toNum(pick(g, ['av_pct', 'pct_av', 'av_realizado', 'AV_Pct']));
-                    const idealPct = toNum(pick(g, ['ideal_pct', 'meta_ideal', 'benchmark_ideal', 'av_ideal', 'Ideal_Pct']));
-                    const reducao = toNum(pick(g, ['reducao_necessaria', 'ajuste_mensal', 'reducao_mensal', 'Reducao_Necessaria']));
-                    const nestedContas = pick(g, ['contas', 'itens', 'detalhes'], null);
-                    const contas = Array.isArray(nestedContas) ? nestedContas : (accountsByGroup[nome] || []);
-                    return { nome, orcado, realizado, desvio, desvioPct, atingido, avPct, idealPct, reducao, contas };
-                });
-            }
-
-            function renderBudgetView(periodKey, forceCharts) {
-                if (!budgetData) return;
-                const pObj = getBudgetPeriodObj(periodKey);
-                if (!pObj) return;
-
-                const kpis = pObj.kpis || pObj.resumo_kpis || {};
-                const groups = normalizeBudgetGroups(pObj);
-
-                // Origem
-                const origemEl = document.getElementById('budget-origem-badge');
-                if (origemEl) {
-                    const origemTxt = pick(budgetData, ['origem', 'fonte', 'source', 'modo'], 'Base integrada');
-                    origemEl.textContent = `Origem: ${origemTxt}`;
+                if (isBudgetTabVisible()) {
+                    if (mode === 'importado') renderImportedBudget(true);
+                    else renderSimuladorCharts();
+                    window.dispatchEvent(new Event('resize'));
+                } else {
+                    budgetNeedsChartRender = true;
                 }
+            }
+            if (btnModeImp) btnModeImp.addEventListener('click', () => switchBudgetSubView('importado'));
+            if (btnModeSim) btnModeSim.addEventListener('click', () => switchBudgetSubView('simulador'));
 
-                // KPI Cards
-                const recReal = toNum(pick(kpis, ['receita_realizada', 'receita_real', 'realizado_receita']));
-                const recOrc = toNum(pick(kpis, ['receita_orcada', 'receita_prevista', 'orcado_receita']));
-                const recAting = toNum(pick(kpis, ['receita_atingido_pct', 'receita_atingimento'])) ?? (recReal !== null && recOrc ? (recReal / recOrc) * 100 : null);
+            // ------------------------------------------
+            // 5A. PLANILHA IMPORTADA (budget.importado)
+            // ------------------------------------------
+            let impViewMode = 'consolidado';
 
-                const despReal = toNum(pick(kpis, ['despesa_realizada', 'despesas_realizadas', 'custos_realizados', 'despesas_real']));
-                const despOrc = toNum(pick(kpis, ['despesa_orcada', 'despesas_orcadas', 'custos_orcados', 'despesas_orc']));
-                const despDesvPct = toNum(pick(kpis, ['despesa_desvio_pct', 'despesas_desvio_pct'])) ?? (despReal !== null && despOrc ? ((despReal - despOrc) / Math.abs(despOrc)) * 100 : null);
+            function renderImportedBudget(renderCharts) {
+                if (!budgetData || !budgetData.importado) return;
+                const imp = budgetData.importado;
 
-                const resReal = toNum(pick(kpis, ['resultado_realizado', 'ebitda_realizado', 'lucro_realizado']));
-                const resOrc = toNum(pick(kpis, ['resultado_orcado', 'ebitda_orcado', 'lucro_orcado']));
-
-                const runway = toNum(pick(kpis, ['runway_meses', 'runway', 'autonomia_caixa']));
-                const reducaoTotal = toNum(pick(kpis, ['reducao_total', 'reducao_mensal_total', 'ajuste_mensal_total']));
-
-                const setEl = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-                setEl('bkpi-rec-val', recReal !== null ? fmtBRL(recReal) : '—');
-                setEl('bkpi-rec-sub', `Orçado: ${fmtBRL(recOrc)} | Ating.: ${fmtPct(recAting)}`);
-                setEl('bkpi-desp-val', despReal !== null ? fmtBRL(despReal) : '—');
-                setEl('bkpi-desp-sub', `Orçado: ${fmtBRL(despOrc)} | Desvio: ${fmtPct(despDesvPct)}`);
-                setEl('bkpi-res-val', resReal !== null ? fmtBRL(resReal) : '—');
-                setEl('bkpi-res-sub', `Orçado: ${fmtBRL(resOrc)}`);
-                setEl('bkpi-runway-val', runway !== null ? `${runway.toFixed(1).replace('.', ',')} meses` : '—');
-                setEl('bkpi-runway-sub', `Redução necessária: ${reducaoTotal !== null ? fmtBRL(reducaoTotal) : '—'}`);
-
-                // Tabela Resumo + Linhas Expansíveis
-                const tbody = document.getElementById('budget-table-body');
-                if (tbody) {
-                    if (groups.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Nenhum grupo orçamentário encontrado para este período.</td></tr>';
+                // KPI Cards (imp.kpis: [{label, pct, valor}])
+                const kpiContainer = document.getElementById('budget-imp-kpis');
+                if (kpiContainer) {
+                    if (imp.kpis && imp.kpis.length > 0) {
+                        const accents = ['purple', 'green', 'blue', 'yellow', 'orange'];
+                        kpiContainer.innerHTML = imp.kpis.map((k, idx) => {
+                            const accent = accents[idx % accents.length];
+                            const hasVal = k.valor !== null && k.valor !== undefined;
+                            const hasPct = k.pct !== null && k.pct !== undefined;
+                            const mainTxt = hasVal ? fmtBRL(k.valor) : (hasPct ? fmtPct(k.pct) : '—');
+                            const subTxt = (hasVal && hasPct) ? `Percentual: ${fmtPct(k.pct)}` : '';
+                            return `
+                                <div class="col-sm-6 col-lg-3">
+                                    <div class="card card-accent-${accent}">
+                                        <div class="card-body py-3">
+                                            <div class="subheader">${escapeHtml(k.label)}</div>
+                                            <div class="h2 mb-0 mt-1">${mainTxt}</div>
+                                            ${subTxt ? `<div class="text-muted fs-11 mt-1">${subTxt}</div>` : ''}
+                                        </div>
+                                    </div>
+                                </div>`;
+                        }).join('');
                     } else {
-                        const rowsHtml = [];
-                        groups.forEach((g, idx) => {
-                            const hasChildren = g.contas && g.contas.length > 0;
-                            const desvioCls = (g.desvio !== null && g.desvio !== 0) ? (g.desvio > 0 ? 'text-warning' : 'text-green') : '';
-                            const atingBadge = g.atingido === null ? '—' : `<span class="badge ${g.atingido >= 100 ? 'bg-green-lt' : 'bg-orange-lt'}">${fmtPct(g.atingido)}</span>`;
-                            rowsHtml.push(`
-                                <tr class="budget-group-row" data-group-idx="${idx}">
-                                    <td class="fw-bold">
-                                        ${hasChildren ? '<i class="ti ti-chevron-right budget-chevron me-1 text-muted"></i>' : '<span class="me-3"></span>'}
-                                        ${escapeHtml(g.nome)}
-                                    </td>
-                                    <td class="text-end">${fmtBRL(g.orcado)}</td>
-                                    <td class="text-end fw-bold">${fmtBRL(g.realizado)}</td>
-                                    <td class="text-end ${desvioCls}">${fmtBRL(g.desvio)}</td>
-                                    <td class="text-end ${desvioCls}">${fmtPct(g.desvioPct)}</td>
-                                    <td class="text-end">${atingBadge}</td>
-                                    <td class="text-end text-info">${fmtPct(g.avPct)}</td>
-                                    <td class="text-end text-muted">${fmtPct(g.idealPct)}</td>
-                                    <td class="text-end">${g.reducao !== null && g.reducao > 0 ? `<span class="text-danger fw-bold">${fmtBRL(g.reducao)}</span>` : '—'}</td>
-                                </tr>
-                            `);
-
-                            if (hasChildren) {
-                                g.contas.forEach(acc => {
-                                    const aNome = pick(acc, ['conta', 'Conta', 'nome', 'descricao', 'categoria'], 'Conta');
-                                    const aOrc = toNum(pick(acc, ['orcado', 'previsto', 'valor_orcado', 'Orcado']));
-                                    const aReal = toNum(pick(acc, ['realizado', 'valor_realizado', 'Realizado']));
-                                    let aDesv = toNum(pick(acc, ['desvio', 'desvio_abs', 'Desvio']));
-                                    if (aDesv === null && aOrc !== null && aReal !== null) aDesv = aReal - aOrc;
-                                    const aDesvPct = toNum(pick(acc, ['desvio_pct', 'variacao_pct'])) ?? (aDesv !== null && aOrc ? (aDesv / Math.abs(aOrc)) * 100 : null);
-                                    const aAting = toNum(pick(acc, ['atingido_pct', 'pct_atingido'])) ?? (aReal !== null && aOrc ? (aReal / aOrc) * 100 : null);
-                                    const aAv = toNum(pick(acc, ['av_pct', 'pct_av']));
-                                    const aIdeal = toNum(pick(acc, ['ideal_pct', 'meta_ideal']));
-                                    const aRed = toNum(pick(acc, ['reducao_necessaria', 'ajuste_mensal']));
-
-                                    rowsHtml.push(`
-                                        <tr class="budget-detail-row" data-parent-idx="${idx}">
-                                            <td class="ps-4">${escapeHtml(aNome)}</td>
-                                            <td class="text-end">${fmtBRL(aOrc)}</td>
-                                            <td class="text-end">${fmtBRL(aReal)}</td>
-                                            <td class="text-end">${fmtBRL(aDesv)}</td>
-                                            <td class="text-end">${fmtPct(aDesvPct)}</td>
-                                            <td class="text-end">${fmtPct(aAting)}</td>
-                                            <td class="text-end">${fmtPct(aAv)}</td>
-                                            <td class="text-end">${fmtPct(aIdeal)}</td>
-                                            <td class="text-end">${aRed !== null && aRed > 0 ? fmtBRL(aRed) : '—'}</td>
-                                        </tr>
-                                    `);
-                                });
-                            }
-                        });
-                        tbody.innerHTML = rowsHtml.join('');
-
-                        tbody.querySelectorAll('.budget-group-row').forEach(row => {
-                            row.addEventListener('click', function () {
-                                const idx = this.getAttribute('data-group-idx');
-                                const children = tbody.querySelectorAll(`.budget-detail-row[data-parent-idx="${idx}"]`);
-                                if (children.length === 0) return;
-                                const expanded = this.classList.toggle('is-expanded');
-                                children.forEach(tr => tr.classList.toggle('is-visible', expanded));
-                            });
-                        });
+                        kpiContainer.innerHTML = '';
                     }
                 }
 
-                // Gráficos só são renderizados/atualizados quando a aba estiver visível
-                const budgetPane = document.getElementById('tabs-budget');
-                const isBudgetVisible = budgetPane && budgetPane.classList.contains('active');
-                if (!isBudgetVisible && !forceCharts) {
-                    budgetDirty = true;
-                    budgetRenderedPeriod = periodKey;
+                // Título da tabela
+                const tblTitle = document.getElementById('budget-imp-table-title');
+                if (tblTitle) tblTitle.textContent = imp.titulo || `Budget — ${imp.aba}`;
+
+                // Cabeçalho e Corpo da tabela conforme impViewMode
+                const thead = document.getElementById('budget-imp-thead');
+                const tbody = document.getElementById('budget-imp-tbody');
+                const fmtCell = (val, isPct) => (val === null || val === undefined) ? '<span class="text-muted">—</span>' : (isPct ? fmtPct(val) : fmtBRL(val));
+                const fmtVarBadge = (v) => {
+                    if (v === null || v === undefined) return '<span class="text-muted">—</span>';
+                    const cls = v >= 0 ? 'bg-green-lt' : 'bg-danger-lt';
+                    return `<span class="badge ${cls}">${fmtSignedPct(v)}</span>`;
+                };
+
+                if (thead && tbody) {
+                    const isMonthIdx = /^\d+$/.test(impViewMode);
+                    const mIdx = isMonthIdx ? parseInt(impViewMode, 10) : -1;
+
+                    if (impViewMode === 'consolidado') {
+                        thead.innerHTML = `
+                            <tr>
+                                <th>Conta / Grupo</th>
+                                <th class="text-end">Total P</th>
+                                <th class="text-end">Total R</th>
+                                <th class="text-end">Var. %</th>
+                                <th class="text-end">%AV</th>
+                                <th class="text-end">Ideal</th>
+                                <th class="text-end">Dif.</th>
+                                <th class="text-end">Gasto Ajust.</th>
+                                <th class="text-end">+ / -</th>
+                            </tr>`;
+                        tbody.innerHTML = imp.linhas.map(ln => {
+                            const rowCls = ln.is_pct_row ? 'linha-percentual' : (ln.is_grupo ? 'linha-destaque fw-bold' : '');
+                            const varPct = (!ln.is_pct_row && ln.total_r !== null && ln.total_p !== 0)
+                                ? ((ln.total_r / ln.total_p - 1) * 100) : null;
+                            const difCls = (ln.dif_pct !== null && ln.dif_pct !== 0) ? (Math.abs(ln.av_pct || 0) > Math.abs(ln.ideal_pct || 0) ? 'text-danger fw-bold' : 'text-green') : '';
+                            return `
+                                <tr class="${rowCls}">
+                                    <td class="${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${escapeHtml(ln.nome)}</td>
+                                    <td class="text-end">${fmtCell(ln.total_p, ln.is_pct_row)}</td>
+                                    <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(ln.total_r, false)}</td>
+                                    <td class="text-end">${fmtVarBadge(varPct)}</td>
+                                    <td class="text-end text-info">${ln.av_pct !== null ? fmtPct(ln.av_pct) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end text-muted">${ln.ideal_pct !== null ? fmtPct(ln.ideal_pct) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end ${difCls}">${ln.dif_pct !== null ? fmtSignedPct(ln.dif_pct) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end">${ln.gasto_ajust !== null ? fmtBRL(ln.gasto_ajust) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end">${ln.delta_val !== null ? fmtBRL(ln.delta_val) : '<span class="text-muted">—</span>'}</td>
+                                </tr>`;
+                        }).join('');
+                    } else if (isMonthIdx) {
+                        const mLabel = imp.meses_headers[mIdx] || '';
+                        thead.innerHTML = `
+                            <tr>
+                                <th>Conta / Grupo</th>
+                                <th class="text-end">Prev. (${escapeHtml(mLabel)})</th>
+                                <th class="text-end">Real. (${escapeHtml(mLabel)})</th>
+                                <th class="text-end">Var. %</th>
+                                <th class="text-end border-start">Total P</th>
+                                <th class="text-end">Total R</th>
+                            </tr>`;
+                        tbody.innerHTML = imp.linhas.map(ln => {
+                            const rowCls = ln.is_pct_row ? 'linha-percentual' : (ln.is_grupo ? 'linha-destaque fw-bold' : '');
+                            const mc = ln.meses[mIdx] || { prev: 0, real: null, var_pct: null };
+                            return `
+                                <tr class="${rowCls}">
+                                    <td class="${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${escapeHtml(ln.nome)}</td>
+                                    <td class="text-end">${fmtCell(mc.prev, ln.is_pct_row)}</td>
+                                    <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(mc.real, false)}</td>
+                                    <td class="text-end">${fmtVarBadge(mc.var_pct)}</td>
+                                    <td class="text-end border-start">${fmtCell(ln.total_p, ln.is_pct_row)}</td>
+                                    <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(ln.total_r, false)}</td>
+                                </tr>`;
+                        }).join('');
+                    } else {
+                        // matriz completa
+                        const monthColsHdr = imp.meses_headers.map(m =>
+                            `<th class="text-end border-start">P (${escapeHtml(m)})</th><th class="text-end">R (${escapeHtml(m)})</th><th class="text-end">Var.%</th>`
+                        ).join('');
+                        thead.innerHTML = `
+                            <tr>
+                                <th class="sticky-col">Conta / Grupo</th>
+                                ${monthColsHdr}
+                                <th class="text-end border-start">Total P</th>
+                                <th class="text-end">Total R</th>
+                                <th class="text-end">%AV</th>
+                                <th class="text-end">Ideal</th>
+                                <th class="text-end">Dif.</th>
+                                <th class="text-end">Gasto Ajust.</th>
+                                <th class="text-end">+ / -</th>
+                            </tr>`;
+                        tbody.innerHTML = imp.linhas.map(ln => {
+                            const rowCls = ln.is_pct_row ? 'linha-percentual' : (ln.is_grupo ? 'linha-destaque fw-bold' : '');
+                            const mCells = ln.meses.map(mc => `
+                                <td class="text-end border-start">${fmtCell(mc.prev, ln.is_pct_row)}</td>
+                                <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(mc.real, false)}</td>
+                                <td class="text-end">${fmtVarBadge(mc.var_pct)}</td>
+                            `).join('');
+                            return `
+                                <tr class="${rowCls}">
+                                    <td class="sticky-col ${ln.is_grupo ? 'fw-bold' : 'ps-3'}">${escapeHtml(ln.nome)}</td>
+                                    ${mCells}
+                                    <td class="text-end border-start">${fmtCell(ln.total_p, ln.is_pct_row)}</td>
+                                    <td class="text-end">${ln.is_pct_row ? '<span class="text-muted">—</span>' : fmtCell(ln.total_r, false)}</td>
+                                    <td class="text-end text-info">${ln.av_pct !== null ? fmtPct(ln.av_pct) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end text-muted">${ln.ideal_pct !== null ? fmtPct(ln.ideal_pct) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end">${ln.dif_pct !== null ? fmtSignedPct(ln.dif_pct) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end">${ln.gasto_ajust !== null ? fmtBRL(ln.gasto_ajust) : '<span class="text-muted">—</span>'}</td>
+                                    <td class="text-end">${ln.delta_val !== null ? fmtBRL(ln.delta_val) : '<span class="text-muted">—</span>'}</td>
+                                </tr>`;
+                        }).join('');
+                    }
+                }
+
+                if (!renderCharts || !isBudgetTabVisible()) {
+                    budgetNeedsChartRender = true;
                     return;
                 }
 
-                const { textColor, gridColor, tooltipTheme } = getThemeTokens(htmlTag.getAttribute('data-bs-theme') === 'dark');
-                const labels = groups.map(g => g.nome);
-                const serOrc = groups.map(g => g.orcado ?? 0);
-                const serReal = groups.map(g => g.realizado ?? 0);
+                const { textColor, gridColor, tooltipTheme } = getThemeTokens();
+                const isMonthIdx = /^\d+$/.test(impViewMode);
+                const mIdx = isMonthIdx ? parseInt(impViewMode, 10) : -1;
+                const grpRows = imp.linhas.filter(l => l.is_grupo && !l.is_pct_row);
 
-                const compEl = document.getElementById('chart-budget-comparativo');
-                if (compEl) {
-                    if (chartBudgetCompInstance) {
-                        chartBudgetCompInstance.updateOptions({ xaxis: { categories: labels } });
-                        chartBudgetCompInstance.updateSeries([
-                            { name: 'Orçado', data: serOrc },
-                            { name: 'Realizado', data: serReal }
+                const chart1Title = document.getElementById('budget-imp-chart1-title');
+                if (chart1Title) {
+                    chart1Title.textContent = isMonthIdx
+                        ? `Orçado vs Realizado (${imp.meses_headers[mIdx]})`
+                        : 'Orçado vs Realizado (Total P vs Total R)';
+                }
+
+                const labels1 = grpRows.map(r => r.nome);
+                const serP = grpRows.map(r => isMonthIdx ? (r.meses[mIdx]?.prev ?? 0) : (r.total_p ?? 0));
+                const serR = grpRows.map(r => isMonthIdx ? (r.meses[mIdx]?.real ?? 0) : (r.total_r ?? 0));
+
+                const el1 = document.getElementById('chart-budget-imp-main');
+                if (el1) {
+                    if (chartImpMainInstance) {
+                        chartImpMainInstance.updateOptions({ xaxis: { categories: labels1 } });
+                        chartImpMainInstance.updateSeries([
+                            { name: 'Previsto (P)', data: serP },
+                            { name: 'Realizado (R)', data: serR }
                         ]);
                     } else {
-                        chartBudgetCompInstance = new ApexCharts(compEl, {
+                        chartImpMainInstance = new ApexCharts(el1, {
                             chart: { type: 'bar', height: 300, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
                             series: [
-                                { name: 'Orçado', data: serOrc },
-                                { name: 'Realizado', data: serReal }
+                                { name: 'Previsto (P)', data: serP },
+                                { name: 'Realizado (R)', data: serR }
                             ],
-                            xaxis: { categories: labels, labels: { style: { colors: textColor } } },
+                            xaxis: { categories: labels1, labels: { style: { colors: textColor } } },
                             yaxis: { labels: { style: { colors: textColor }, formatter: fmtBRLShort } },
                             colors: ['#3b82f6', '#8b5cf6'],
                             plotOptions: { bar: { columnWidth: '58%', borderRadius: 4 } },
@@ -1331,32 +1493,35 @@
                             legend: { show: true, position: 'bottom', labels: { colors: textColor } },
                             tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
                         });
-                        chartBudgetCompInstance.render();
+                        chartImpMainInstance.render();
                     }
                 }
 
-                const groupsWithAv = groups.filter(g => g.avPct !== null || g.idealPct !== null);
-                const avEl = document.getElementById('chart-budget-av');
-                if (avEl) {
-                    const avLabels = groupsWithAv.map(g => g.nome);
-                    const avReal = groupsWithAv.map(g => g.avPct ?? 0);
-                    const avIdeal = groupsWithAv.map(g => g.idealPct ?? 0);
+                let avRows = imp.linhas.filter(l => l.is_grupo && !l.is_pct_row && l.av_pct !== null && l.ideal_pct !== null);
+                if (avRows.length === 0) {
+                    avRows = imp.linhas.filter(l => !l.is_pct_row && l.av_pct !== null && l.ideal_pct !== null);
+                }
+                const el2 = document.getElementById('chart-budget-imp-av');
+                if (el2) {
+                    const labels2 = avRows.map(r => r.nome);
+                    const serAv = avRows.map(r => Math.abs(r.av_pct));
+                    const serId = avRows.map(r => Math.abs(r.ideal_pct));
 
-                    if (chartBudgetAvInstance) {
-                        chartBudgetAvInstance.updateOptions({ xaxis: { categories: avLabels } });
-                        chartBudgetAvInstance.updateSeries([
-                            { name: '%AV Realizado', data: avReal },
-                            { name: 'Meta Ideal', data: avIdeal }
+                    if (chartImpAvInstance) {
+                        chartImpAvInstance.updateOptions({ xaxis: { categories: labels2 } });
+                        chartImpAvInstance.updateSeries([
+                            { name: '%AV Realizado', data: serAv },
+                            { name: 'Meta Ideal', data: serId }
                         ]);
                     } else {
-                        chartBudgetAvInstance = new ApexCharts(avEl, {
+                        chartImpAvInstance = new ApexCharts(el2, {
                             chart: { type: 'bar', height: 300, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
                             series: [
-                                { name: '%AV Realizado', data: avReal },
-                                { name: 'Meta Ideal', data: avIdeal }
+                                { name: '%AV Realizado', data: serAv },
+                                { name: 'Meta Ideal', data: serId }
                             ],
                             plotOptions: { bar: { horizontal: true, barHeight: '60%', borderRadius: 4 } },
-                            xaxis: { categories: avLabels, labels: { style: { colors: textColor }, formatter: (v) => fmtPct(v) } },
+                            xaxis: { categories: labels2, labels: { style: { colors: textColor }, formatter: (v) => fmtPct(v) } },
                             yaxis: { labels: { style: { colors: textColor } } },
                             colors: ['#f59e0b', '#10b981'],
                             dataLabels: { enabled: false },
@@ -1364,46 +1529,462 @@
                             legend: { show: true, position: 'bottom', labels: { colors: textColor } },
                             tooltip: { theme: tooltipTheme, y: { formatter: (v) => fmtPct(v) } }
                         });
-                        chartBudgetAvInstance.render();
+                        chartImpAvInstance.render();
+                    }
+                }
+                budgetNeedsChartRender = false;
+            }
+
+            const impSelect = document.getElementById('budget-imp-view-select');
+            if (budgetData && budgetData.importado && impSelect) {
+                const opts = [
+                    `<option value="consolidado">Consolidado (Total P vs R)</option>`,
+                    `<option value="matriz">Matriz Completa (Todos os Meses)</option>`,
+                    ...budgetData.importado.meses_headers.map((m, i) => `<option value="${i}">Mês: ${escapeHtml(m)}</option>`)
+                ];
+                impSelect.innerHTML = opts.join('');
+                impSelect.value = 'consolidado';
+                impSelect.addEventListener('change', function () {
+                    impViewMode = this.value;
+                    renderImportedBudget(true);
+                });
+                renderImportedBudget(false);
+            }
+
+            // ------------------------------------------
+            // 5B. SIMULADOR FP&A (budget.grupos / automatico)
+            // ------------------------------------------
+            const simState = {
+                refMode: 'media', // 'media' | 'acumulado' | '<mes>'
+                growthPct: budgetData ? Number(budgetData.meta_crescimento_default ?? 15) : 15,
+                overrides: {},    // key: `${groupKey}||${itemName}` -> monthly prev value
+                expanded: new Set()
+            };
+            let simLatestTotals = null;
+
+            function getNumMeses() {
+                return (budgetData && budgetData.meses_disponiveis && budgetData.meses_disponiveis.length > 0)
+                    ? budgetData.meses_disponiveis.length : 1;
+            }
+
+            function getItemKey(gKey, itemName) {
+                return `${gKey}||${itemName}`;
+            }
+
+            function getDefaultMonthlyPrev(group, item) {
+                if (group.tipo === 'receita') {
+                    return item.media_mensal * (1 + simState.growthPct / 100);
+                }
+                return item.media_mensal;
+            }
+
+            function getEffectiveMonthlyPrev(group, item) {
+                const k = getItemKey(group.key, item.nome);
+                return Object.prototype.hasOwnProperty.call(simState.overrides, k)
+                    ? simState.overrides[k]
+                    : getDefaultMonthlyPrev(group, item);
+            }
+
+            function getItemReal(item) {
+                if (simState.refMode === 'media') return item.media_mensal;
+                if (simState.refMode === 'acumulado') return item.acumulado;
+                return (item.mensal && item.mensal[simState.refMode] !== undefined) ? item.mensal[simState.refMode] : 0;
+            }
+
+            function computeSimMetrics() {
+                if (!budgetData) return null;
+                const factor = (simState.refMode === 'acumulado') ? getNumMeses() : 1;
+
+                let recPrevMonthly = 0;
+                let despPrevMonthly = 0;
+                let recReal = 0;
+                let despReal = 0;
+
+                const groupResults = budgetData.grupos.map(g => {
+                    let gPrevM = 0;
+                    let gReal = 0;
+                    const itemResults = g.itens.map(it => {
+                        const prevM = getEffectiveMonthlyPrev(g, it);
+                        const prevPeriod = prevM * factor;
+                        const realVal = getItemReal(it);
+                        gPrevM += prevM;
+                        gReal += realVal;
+                        return { item: it, prevM, prevPeriod, realVal };
+                    });
+                    if (g.tipo === 'receita') {
+                        recPrevMonthly += gPrevM;
+                        recReal += gReal;
+                    } else {
+                        despPrevMonthly += gPrevM;
+                        despReal += gReal;
+                    }
+                    return { group: g, prevM: gPrevM, prevPeriod: gPrevM * factor, realVal: gReal, items: itemResults };
+                });
+
+                let reducaoTotal = 0;
+                groupResults.forEach(gr => {
+                    const idealAbsPct = Math.abs(gr.group.ideal_pct) * 100;
+                    gr.idealAbsPct = idealAbsPct;
+                    gr.avPct = recReal > 0 ? (Math.abs(gr.realVal) / recReal) * 100 : null;
+                    if (gr.group.tipo === 'despesa' && recReal > 0) {
+                        gr.difPP = gr.avPct - idealAbsPct;
+                        gr.ajusteRS = Math.abs(gr.realVal) - (recReal * Math.abs(gr.group.ideal_pct));
+                        if (gr.ajusteRS > 0) reducaoTotal += gr.ajusteRS;
+                    } else {
+                        gr.difPP = null;
+                        gr.ajusteRS = null;
+                    }
+                });
+
+                return {
+                    factor,
+                    groupResults,
+                    recPrevMonthly,
+                    despPrevMonthly,
+                    lucroPrevMonthly: recPrevMonthly + despPrevMonthly,
+                    recPrevPeriod: recPrevMonthly * factor,
+                    despPrevPeriod: despPrevMonthly * factor,
+                    lucroPrevPeriod: (recPrevMonthly + despPrevMonthly) * factor,
+                    recReal,
+                    despReal,
+                    lucroReal: recReal + despReal,
+                    reducaoTotal
+                };
+            }
+
+            function renderSimuladorKPIsAndCells(metrics) {
+                const isAcum = simState.refMode === 'acumulado';
+                const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+                const refTxt = simState.refMode === 'media' ? 'Média Mensal'
+                    : (isAcum ? `Acumulado (${getNumMeses()}m)` : simState.refMode);
+
+                setTxt('skpi-rec-label', `Receita (${refTxt})`);
+                setTxt('skpi-rec-val', fmtBRL(metrics.recReal));
+                const recAting = metrics.recPrevPeriod > 0 ? (metrics.recReal / metrics.recPrevPeriod) * 100 : null;
+                setTxt('skpi-rec-sub', `Prev.: ${fmtBRL(metrics.recPrevPeriod)} | Ating.: ${fmtPct(recAting)}`);
+
+                setTxt('skpi-desp-val', fmtBRL(Math.abs(metrics.despReal)));
+                const despAting = metrics.despPrevPeriod !== 0 ? (Math.abs(metrics.despReal) / Math.abs(metrics.despPrevPeriod)) * 100 : null;
+                setTxt('skpi-desp-sub', `Prev.: ${fmtBRL(Math.abs(metrics.despPrevPeriod))} | Consumo: ${fmtPct(despAting)}`);
+
+                setTxt('skpi-lucro-val', fmtBRL(metrics.lucroReal));
+                const lucroEl = document.getElementById('skpi-lucro-val');
+                if (lucroEl) lucroEl.className = `h2 mb-0 mt-1 ${metrics.lucroReal < 0 ? 'text-danger' : 'text-green'}`;
+                const mrgPrev = metrics.recPrevPeriod > 0 ? (metrics.lucroPrevPeriod / metrics.recPrevPeriod) * 100 : null;
+                setTxt('skpi-lucro-sub', `Prev.: ${fmtBRL(metrics.lucroPrevPeriod)} (${fmtPct(mrgPrev)})`);
+
+                setTxt('skpi-red-sub', metrics.reducaoTotal > 0
+                    ? `Cortes p/ ideal (${refTxt}): ${fmtBRL(metrics.reducaoTotal)}`
+                    : 'Custos dentro da meta CREEV');
+
+                setTxt('sim-col-prev-hdr', isAcum ? `Previsto (${getNumMeses()}m)` : 'Previsto Mensal');
+                setTxt('sim-col-real-hdr', `Realizado (${refTxt})`);
+
+                // Atualiza células dos grupos/rodapé sem destruir os <input>
+                metrics.groupResults.forEach(gr => {
+                    const gKey = gr.group.key;
+                    const desvio = gr.realVal - gr.prevPeriod;
+                    const isRec = gr.group.tipo === 'receita';
+                    const ating = isRec
+                        ? (gr.prevPeriod > 0 ? (gr.realVal / gr.prevPeriod) * 100 : null)
+                        : (gr.prevPeriod !== 0 ? (Math.abs(gr.realVal) / Math.abs(gr.prevPeriod)) * 100 : null);
+                    const atingOk = ating === null ? null : (isRec ? ating >= 100 : ating <= 100);
+
+                    const gEl = (field) => document.querySelector(`[data-sg="${gKey}"][data-sf="${field}"]`);
+                    if (gEl('prev')) gEl('prev').textContent = fmtBRL(gr.prevPeriod);
+                    if (gEl('real')) gEl('real').textContent = fmtBRL(gr.realVal);
+                    if (gEl('desvio')) {
+                        gEl('desvio').textContent = fmtBRL(desvio);
+                        gEl('desvio').className = `text-end ${desvio < 0 ? 'text-danger' : (desvio > 0 ? 'text-green' : '')}`;
+                    }
+                    if (gEl('ating')) {
+                        gEl('ating').innerHTML = ating === null ? '<span class="text-muted">—</span>'
+                            : `<span class="badge ${atingOk ? 'bg-green-lt' : 'bg-danger-lt'}">${fmtPct(ating)}</span>`;
+                    }
+                    if (gEl('av')) gEl('av').textContent = gr.avPct !== null ? fmtPct(gr.avPct) : '—';
+                    if (gEl('dif')) {
+                        if (gr.difPP === null) {
+                            gEl('dif').textContent = '—';
+                            gEl('dif').className = 'text-end text-muted';
+                        } else {
+                            gEl('dif').textContent = `${gr.difPP > 0 ? '+' : ''}${gr.difPP.toFixed(1).replace('.', ',')} p.p.`;
+                            gEl('dif').className = `text-end fw-bold ${gr.difPP > 0 ? 'text-danger' : 'text-green'}`;
+                        }
+                    }
+                    if (gEl('ajuste')) {
+                        if (gr.ajusteRS === null) {
+                            gEl('ajuste').textContent = '—';
+                        } else if (gr.ajusteRS > 0) {
+                            gEl('ajuste').innerHTML = `<span class="text-danger fw-bold">Reduzir ${fmtBRL(gr.ajusteRS)}</span>`;
+                        } else {
+                            gEl('ajuste').innerHTML = `<span class="text-green">Folga ${fmtBRL(Math.abs(gr.ajusteRS))}</span>`;
+                        }
+                    }
+
+                    gr.items.forEach((ir, idx) => {
+                        const desvioIt = ir.realVal - ir.prevPeriod;
+                        const avIt = metrics.recReal > 0 ? (Math.abs(ir.realVal) / metrics.recReal) * 100 : null;
+                        const dEl = document.querySelector(`[data-si="${gKey}-${idx}"][data-sf="desvio"]`);
+                        if (dEl) {
+                            dEl.textContent = fmtBRL(desvioIt);
+                            dEl.className = `text-end ${desvioIt < 0 ? 'text-danger' : (desvioIt > 0 ? 'text-green' : '')}`;
+                        }
+                        const aEl = document.querySelector(`[data-si="${gKey}-${idx}"][data-sf="av"]`);
+                        if (aEl) aEl.textContent = avIt !== null ? fmtPct(avIt) : '—';
+                    });
+                });
+
+                const tfoot = document.getElementById('sim-table-foot');
+                if (tfoot) {
+                    const desvioLucro = metrics.lucroReal - metrics.lucroPrevPeriod;
+                    const mrgReal = metrics.recReal > 0 ? (metrics.lucroReal / metrics.recReal) * 100 : null;
+                    const idealMargem = 100 - budgetData.grupos
+                        .filter(g => g.tipo === 'despesa')
+                        .reduce((acc, g) => acc + Math.abs(g.ideal_pct) * 100, 0);
+                    tfoot.innerHTML = `
+                        <tr class="linha-total fw-bold">
+                            <td>LUCRO LÍQUIDO PROJETADO</td>
+                            <td class="text-end">${fmtBRL(metrics.lucroPrevPeriod)}</td>
+                            <td class="text-end">${fmtBRL(metrics.lucroReal)}</td>
+                            <td class="text-end ${desvioLucro < 0 ? 'text-danger' : 'text-green'}">${fmtBRL(desvioLucro)}</td>
+                            <td class="text-end">—</td>
+                            <td class="text-end">${fmtPct(mrgReal)}</td>
+                            <td class="text-end">${fmtPct(idealMargem)}</td>
+                            <td class="text-end">—</td>
+                            <td class="text-end">${metrics.reducaoTotal > 0 ? fmtBRL(metrics.reducaoTotal) : '—'}</td>
+                        </tr>`;
+                }
+            }
+
+            function renderSimuladorCharts() {
+                if (!budgetData || !simLatestTotals || !isBudgetTabVisible()) {
+                    budgetNeedsChartRender = true;
+                    return;
+                }
+                const { textColor, gridColor, tooltipTheme } = getThemeTokens();
+                const mesesProj = budgetData.meses_projecao || [];
+                const serRec = mesesProj.map(() => Number(simLatestTotals.recPrevMonthly.toFixed(2)));
+                const serDesp = mesesProj.map(() => Number(Math.abs(simLatestTotals.despPrevMonthly).toFixed(2)));
+                const serLuc = mesesProj.map(() => Number(simLatestTotals.lucroPrevMonthly.toFixed(2)));
+
+                const elProj = document.getElementById('chart-sim-proj');
+                if (elProj) {
+                    if (chartSimProjInstance) {
+                        chartSimProjInstance.updateOptions({ xaxis: { categories: mesesProj } });
+                        chartSimProjInstance.updateSeries([
+                            { name: 'Receita Prevista', data: serRec },
+                            { name: 'Despesas Previstas', data: serDesp },
+                            { name: 'Lucro Projetado', data: serLuc }
+                        ]);
+                    } else {
+                        chartSimProjInstance = new ApexCharts(elProj, {
+                            chart: { type: 'bar', height: 300, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+                            series: [
+                                { name: 'Receita Prevista', data: serRec },
+                                { name: 'Despesas Previstas', data: serDesp },
+                                { name: 'Lucro Projetado', data: serLuc }
+                            ],
+                            xaxis: { categories: mesesProj, labels: { style: { colors: textColor } } },
+                            yaxis: { labels: { style: { colors: textColor }, formatter: fmtBRLShort } },
+                            colors: ['#8b5cf6', '#f97316', '#10b981'],
+                            plotOptions: { bar: { columnWidth: '62%', borderRadius: 4 } },
+                            dataLabels: { enabled: false },
+                            grid: { borderColor: gridColor, strokeDashArray: 4 },
+                            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+                            tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
+                        });
+                        chartSimProjInstance.render();
                     }
                 }
 
-                budgetDirty = false;
-                budgetRenderedPeriod = periodKey;
+                const despGroups = simLatestTotals.groupResults.filter(gr => gr.group.tipo === 'despesa' && gr.group.tem_dados);
+                const elAv = document.getElementById('chart-sim-av');
+                if (elAv) {
+                    const labels = despGroups.map(gr => gr.group.label);
+                    const serAv = despGroups.map(gr => Number((gr.avPct ?? 0).toFixed(1)));
+                    const serId = despGroups.map(gr => Number(gr.idealAbsPct.toFixed(1)));
+                    if (chartSimAvInstance) {
+                        chartSimAvInstance.updateOptions({ xaxis: { categories: labels } });
+                        chartSimAvInstance.updateSeries([
+                            { name: '%AV Realizado', data: serAv },
+                            { name: 'Meta Ideal', data: serId }
+                        ]);
+                    } else {
+                        chartSimAvInstance = new ApexCharts(elAv, {
+                            chart: { type: 'bar', height: 300, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+                            series: [
+                                { name: '%AV Realizado', data: serAv },
+                                { name: 'Meta Ideal', data: serId }
+                            ],
+                            plotOptions: { bar: { horizontal: true, barHeight: '60%', borderRadius: 4 } },
+                            xaxis: { categories: labels, labels: { style: { colors: textColor }, formatter: (v) => fmtPct(v) } },
+                            yaxis: { labels: { style: { colors: textColor } } },
+                            colors: ['#f59e0b', '#10b981'],
+                            dataLabels: { enabled: false },
+                            grid: { borderColor: gridColor, strokeDashArray: 4 },
+                            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+                            tooltip: { theme: tooltipTheme, y: { formatter: (v) => fmtPct(v) } }
+                        });
+                        chartSimAvInstance.render();
+                    }
+                }
+                budgetNeedsChartRender = false;
             }
 
-            const budgetSelect = document.getElementById('budget-period-select');
-            if (budgetData && budgetSelect) {
-                const map = budgetData.periodos || budgetData.por_periodo || {};
-                const opcoes = Array.isArray(budgetData.opcoes_periodos) && budgetData.opcoes_periodos.length > 0
-                    ? budgetData.opcoes_periodos
-                    : Object.keys(map);
+            function buildSimuladorTable() {
+                if (!budgetData) return;
+                const tbody = document.getElementById('sim-table-body');
+                if (!tbody) return;
 
-                budgetSelect.innerHTML = opcoes.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-                const defaultPeriod = opcoes.includes('TOTAL') ? 'TOTAL' : (opcoes.includes('ACUMULADO') ? 'ACUMULADO' : opcoes[0]);
-                if (defaultPeriod) {
-                    budgetSelect.value = defaultPeriod;
-                    renderBudgetView(defaultPeriod, false);
+                const metrics = computeSimMetrics();
+                simLatestTotals = metrics;
+
+                const rows = [];
+                metrics.groupResults.forEach(gr => {
+                    const g = gr.group;
+                    const isExp = simState.expanded.has(g.key);
+                    rows.push(`
+                        <tr class="sim-group-row linha-destaque ${isExp ? 'is-expanded' : ''}" data-group-key="${escapeHtml(g.key)}">
+                            <td class="fw-bold">
+                                ${g.tem_dados ? '<i class="ti ti-chevron-right sim-chevron me-1 text-muted"></i>' : '<span class="me-3"></span>'}
+                                ${escapeHtml(g.label)}
+                                ${!g.tem_dados ? '<span class="badge bg-secondary-lt ms-2 fs-11">Sem dados</span>' : ''}
+                            </td>
+                            <td class="text-end fw-bold" data-sg="${escapeHtml(g.key)}" data-sf="prev">—</td>
+                            <td class="text-end fw-bold" data-sg="${escapeHtml(g.key)}" data-sf="real">—</td>
+                            <td class="text-end" data-sg="${escapeHtml(g.key)}" data-sf="desvio">—</td>
+                            <td class="text-end" data-sg="${escapeHtml(g.key)}" data-sf="ating">—</td>
+                            <td class="text-end text-info fw-bold" data-sg="${escapeHtml(g.key)}" data-sf="av">—</td>
+                            <td class="text-end text-muted">${fmtPct(gr.idealAbsPct)}</td>
+                            <td class="text-end" data-sg="${escapeHtml(g.key)}" data-sf="dif">—</td>
+                            <td class="text-end" data-sg="${escapeHtml(g.key)}" data-sf="ajuste">—</td>
+                        </tr>
+                    `);
+
+                    gr.items.forEach((ir, idx) => {
+                        rows.push(`
+                            <tr class="sim-detail-row ${isExp ? 'is-visible' : ''}" data-parent-key="${escapeHtml(g.key)}">
+                                <td class="ps-4">${escapeHtml(ir.item.nome)}</td>
+                                <td class="text-end">
+                                    <input type="number" step="0.01"
+                                        class="form-control form-control-sm sim-input ms-auto"
+                                        value="${ir.prevM.toFixed(2)}"
+                                        data-gkey="${escapeHtml(g.key)}"
+                                        data-iname="${escapeHtml(ir.item.nome)}"
+                                        title="Previsto mensal editável (R$)">
+                                </td>
+                                <td class="text-end">${fmtBRL(ir.realVal)}</td>
+                                <td class="text-end" data-si="${escapeHtml(g.key)}-${idx}" data-sf="desvio">—</td>
+                                <td class="text-end text-muted">—</td>
+                                <td class="text-end" data-si="${escapeHtml(g.key)}-${idx}" data-sf="av">—</td>
+                                <td class="text-end text-muted">—</td>
+                                <td class="text-end text-muted">—</td>
+                                <td class="text-end text-muted">—</td>
+                            </tr>
+                        `);
+                    });
+                });
+
+                tbody.innerHTML = rows.join('');
+
+                tbody.querySelectorAll('.sim-group-row').forEach(tr => {
+                    tr.addEventListener('click', function () {
+                        const gk = this.getAttribute('data-group-key');
+                        const children = tbody.querySelectorAll(`.sim-detail-row[data-parent-key="${gk}"]`);
+                        if (children.length === 0) return;
+                        const nowExp = this.classList.toggle('is-expanded');
+                        if (nowExp) simState.expanded.add(gk);
+                        else simState.expanded.delete(gk);
+                        children.forEach(c => c.classList.toggle('is-visible', nowExp));
+                    });
+                });
+
+                tbody.querySelectorAll('.sim-input').forEach(inp => {
+                    inp.addEventListener('click', (e) => e.stopPropagation());
+                    inp.addEventListener('input', function () {
+                        const val = parseFloat(this.value);
+                        if (!isFinite(val)) return;
+                        const k = getItemKey(this.getAttribute('data-gkey'), this.getAttribute('data-iname'));
+                        simState.overrides[k] = val;
+                        simLatestTotals = computeSimMetrics();
+                        renderSimuladorKPIsAndCells(simLatestTotals);
+                        renderSimuladorCharts();
+                    });
+                });
+
+                renderSimuladorKPIsAndCells(metrics);
+                if (activeBudgetSubView === 'simulador' && isBudgetTabVisible()) {
+                    renderSimuladorCharts();
+                }
+            }
+
+            if (budgetData) {
+                const refSelect = document.getElementById('sim-ref-select');
+                if (refSelect) {
+                    const opts = [
+                        `<option value="media">Média Mensal (${getNumMeses()} meses)</option>`,
+                        `<option value="acumulado">Acumulado Total</option>`,
+                        ...budgetData.meses_disponiveis.map(m => `<option value="${escapeHtml(m)}">Mês: ${escapeHtml(m)}</option>`)
+                    ];
+                    refSelect.innerHTML = opts.join('');
+                    refSelect.value = 'media';
+                    refSelect.addEventListener('change', function () {
+                        simState.refMode = this.value;
+                        buildSimuladorTable();
+                    });
                 }
 
-                budgetSelect.addEventListener('change', function () {
-                    renderBudgetView(this.value, true);
-                });
-            }
+                const gRange = document.getElementById('sim-growth-range');
+                const gInput = document.getElementById('sim-growth-input');
+                const gLabel = document.getElementById('sim-growth-label');
+                const syncGrowth = (newVal) => {
+                    if (!isFinite(newVal)) return;
+                    simState.growthPct = newVal;
+                    if (gRange) gRange.value = Math.max(-30, Math.min(100, newVal));
+                    if (gInput) gInput.value = newVal;
+                    if (gLabel) gLabel.textContent = fmtSignedPct(newVal);
+                    // Limpa overrides apenas de receitas para refletir nova meta global
+                    Object.keys(simState.overrides).forEach(k => {
+                        if (k.startsWith('Income||')) delete simState.overrides[k];
+                    });
+                    buildSimuladorTable();
+                };
+                if (gRange && gInput && gLabel) {
+                    gRange.value = simState.growthPct;
+                    gInput.value = simState.growthPct;
+                    gLabel.textContent = fmtSignedPct(simState.growthPct);
+                    gRange.addEventListener('input', () => syncGrowth(parseFloat(gRange.value)));
+                    gInput.addEventListener('change', () => syncGrowth(parseFloat(gInput.value)));
+                }
 
-            const btnExpandAll = document.getElementById('btn-budget-expand-all');
-            if (btnExpandAll) {
-                btnExpandAll.addEventListener('click', () => {
-                    document.querySelectorAll('#budget-table-body .budget-group-row').forEach(r => r.classList.add('is-expanded'));
-                    document.querySelectorAll('#budget-table-body .budget-detail-row').forEach(r => r.classList.add('is-visible'));
-                });
-            }
-            const btnCollapseAll = document.getElementById('btn-budget-collapse-all');
-            if (btnCollapseAll) {
-                btnCollapseAll.addEventListener('click', () => {
-                    document.querySelectorAll('#budget-table-body .budget-group-row').forEach(r => r.classList.remove('is-expanded'));
-                    document.querySelectorAll('#budget-table-body .budget-detail-row').forEach(r => r.classList.remove('is-visible'));
-                });
+                const btnReset = document.getElementById('btn-sim-reset');
+                if (btnReset) {
+                    btnReset.addEventListener('click', () => {
+                        simState.overrides = {};
+                        simState.refMode = 'media';
+                        if (refSelect) refSelect.value = 'media';
+                        syncGrowth(Number(budgetData.meta_crescimento_default ?? 15));
+                    });
+                }
+
+                const btnExpAll = document.getElementById('btn-sim-expand-all');
+                if (btnExpAll) {
+                    btnExpAll.addEventListener('click', () => {
+                        budgetData.grupos.forEach(g => { if (g.tem_dados) simState.expanded.add(g.key); });
+                        document.querySelectorAll('#sim-table-body .sim-group-row').forEach(r => r.classList.add('is-expanded'));
+                        document.querySelectorAll('#sim-table-body .sim-detail-row').forEach(r => r.classList.add('is-visible'));
+                    });
+                }
+                const btnColAll = document.getElementById('btn-sim-collapse-all');
+                if (btnColAll) {
+                    btnColAll.addEventListener('click', () => {
+                        simState.expanded.clear();
+                        document.querySelectorAll('#sim-table-body .sim-group-row').forEach(r => r.classList.remove('is-expanded'));
+                        document.querySelectorAll('#sim-table-body .sim-detail-row').forEach(r => r.classList.remove('is-visible'));
+                    });
+                }
+
+                buildSimuladorTable();
             }
 
             // 6. Controle manual e isolado das abas
@@ -1438,8 +2019,12 @@
                         targetPane.style.display = 'block';
                         targetPane.classList.add('active', 'show');
 
-                        if (targetId === '#tabs-budget' && budgetData && budgetDirty && budgetRenderedPeriod) {
-                            renderBudgetView(budgetRenderedPeriod, true);
+                        if (targetId === '#tabs-budget' && budgetData && budgetNeedsChartRender) {
+                            if (activeBudgetSubView === 'importado' && budgetData.importado) {
+                                renderImportedBudget(true);
+                            } else {
+                                renderSimuladorCharts();
+                            }
                         }
                         window.dispatchEvent(new Event('resize'));
                     }
