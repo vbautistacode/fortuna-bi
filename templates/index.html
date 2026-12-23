@@ -1,6 +1,15 @@
+<!-- index.html -->
 <!DOCTYPE html>
 <html lang="pt" data-bs-theme="dark">
 <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-T0WYX1KHL5"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-T0WYX1KHL5');
+    </script>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Proficio Fortuna | BI</title>
@@ -17,6 +26,8 @@
         [data-bs-theme="dark"] .coluna-acumulada { background-color: #1f2937; border-left: 2px solid #30363d; }
         [data-bs-theme="dark"] .nav-link { color: #8b949e; }
         [data-bs-theme="dark"] .nav-link:hover, [data-bs-theme="dark"] .nav-link.active { background-color: #21262d; color: #f0f6fc !important; }
+        [data-bs-theme="dark"] .budget-detail-row td { background-color: #111827 !important; color: #9ca3af; }
+        [data-bs-theme="dark"] .budget-group-row:hover td { background-color: #21262d !important; }
 
         [data-bs-theme="light"] body { background-color: #f8fafc; color: #1e293b; }
         [data-bs-theme="light"] .navbar-custom, [data-bs-theme="light"] .sidebar-custom { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
@@ -27,14 +38,19 @@
         [data-bs-theme="light"] .coluna-acumulada { background-color: #f1f5f9; border-left: 2px solid #cbd5e1; }
         [data-bs-theme="light"] .nav-link { color: #64748b; }
         [data-bs-theme="light"] .nav-link:hover, [data-bs-theme="light"] .nav-link.active { background-color: #e2e8f0; color: #0f172a !important; }
+        [data-bs-theme="light"] .budget-detail-row td { background-color: #f8fafc !important; color: #475569; }
+        [data-bs-theme="light"] .budget-group-row:hover td { background-color: #f1f5f9 !important; }
 
         .card-accent-purple { border-left: 4px solid #8b5cf6; }
         .card-accent-green { border-left: 4px solid #10b981; }
         .card-accent-yellow { border-left: 4px solid #f59e0b; }
         .card-accent-blue { border-left: 4px solid #3b82f6; }
+        .card-accent-orange { border-left: 4px solid #f97316; }
+
         .negativo { color: #d63939 !important; font-weight: bold; }
         .nav-link { border-radius: 6px; margin-bottom: 4px; }
         .nav-link-premium { color: #f59e0b !important; font-weight: 500; }
+
         /* Força o isolamento total das abas, garantindo que apenas a ativa seja exibida */
         .tab-content > .tab-pane {
             display: none !important;
@@ -42,11 +58,29 @@
         .tab-content > .tab-pane.active {
             display: block !important;
         }
+
+        .progress-bar[data-width] {
+            width: var(--w, 0%);
+            transition: width 0.4s ease;
+        }
+
+        .budget-group-row { cursor: pointer; }
+        .budget-chevron {
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+        .budget-group-row.is-expanded .budget-chevron {
+            transform: rotate(90deg);
+        }
+        .budget-detail-row { display: none; }
+        .budget-detail-row.is-visible { display: table-row; }
+        .btn-purple-brand { background-color: #8b5cf6; border-color: #8b5cf6; color: #fff; }
+        .btn-purple-brand:hover { background-color: #7c3aed; border-color: #7c3aed; color: #fff; }
     </style>
 </head>
 <body class="layout-fluid">
     <div class="page">
-        
+
         <!-- HEADER TOP -->
         <header class="navbar navbar-expand-md d-print-none border-bottom navbar-custom">
             <div class="container-fluid">
@@ -55,11 +89,11 @@
                     Proficio Fortuna <span class="text-muted fs-5 ms-2">| Inteligência de Negócios</span>
                 </h1>
                 <div class="navbar-nav flex-row order-md-last align-items-center gap-3">
-                    <button id="btn-theme-toggle" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" title="Alternar Tema">
+                    <button id="btn-theme-toggle" type="button" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" title="Alternar Tema">
                         <i id="theme-icon" class="ti ti-sun"></i> <span id="theme-text">Modo Claro</span>
                     </button>
                     <span class="badge bg-green-lt">Plano Completo (Ativo)</span>
-                    
+
                     <div class="d-flex align-items-center gap-2 border-start ps-3 border-secondary">
                         <span class="avatar avatar-sm rounded-circle bg-purple text-white">VF</span>
                         <div class="d-none d-xl-block text-start">
@@ -76,7 +110,7 @@
             <div class="page-body mt-0">
                 <div class="container-fluid p-0">
                     <div class="row g-0">
-                        
+
                         <!-- SIDEBAR MENU (Esquerda) -->
                         <div class="col-md-2 border-end p-3 sidebar-custom" style="min-height: calc(100vh - 60px);">
                             <div class="mb-3">
@@ -90,6 +124,11 @@
                                     <li class="nav-item w-100">
                                         <a href="#tabs-dre" class="nav-link" data-bs-toggle="tab">
                                             <i class="ti ti-report-money nav-link-icon"></i> DRE & Caixa
+                                        </a>
+                                    </li>
+                                    <li class="nav-item w-100">
+                                        <a href="#tabs-budget" class="nav-link" data-bs-toggle="tab">
+                                            <i class="ti ti-target-arrow nav-link-icon text-purple"></i> Budget Planning
                                         </a>
                                     </li>
                                     <li class="nav-item w-100">
@@ -113,7 +152,7 @@
                                     </li>
                                     <li class="nav-item w-100">
                                         <a href="#tabs-m3" class="nav-link nav-link-premium" data-bs-toggle="tab">
-                                            <i class="ti ti-chart-arcs nav-link-icon"></i> M3.KPIs & OKRs
+                                            <i class="ti ti-chart-arcs nav-link-icon"></i> M3. KPIs & OKRs
                                         </a>
                                     </li>
                                     <li class="nav-item w-100">
@@ -127,20 +166,29 @@
 
                         <!-- CONTEÚDO CENTRAL (Direita) -->
                         <div class="col-md-10 p-4">
-                            
+
                             <!-- Upload de Dados -->
                             <form action="/" method="POST" enctype="multipart/form-data" class="card mb-4">
                                 <div class="card-body py-3">
-                                    <div class="row align-items-center">
-                                        <div class="col-md-8 d-flex align-items-center gap-3">
-                                            <div class="avatar bg-purple-lt"><i class="ti ti-upload"></i></div>
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-md-5 d-flex align-items-center gap-3">
+                                            <div class="avatar bg-purple-lt flex-shrink-0"><i class="ti ti-upload"></i></div>
                                             <div class="w-100">
-                                                <label class="form-label mb-1">Importar Base Transacional Master (.xlsx)</label>
+                                                <label class="form-label mb-1">Base Transacional Master (.xlsx)</label>
                                                 <input type="file" class="form-control form-control-sm" name="arquivo_dados" accept=".xlsx" required>
                                             </div>
                                         </div>
-                                        <div class="col-md-4 text-end">
-                                            <button type="submit" class="btn btn-purple w-100 mt-3 mt-md-0 text-white" style="background-color: #8b5cf6;">Atualizar BI</button>
+                                        <div class="col-md-5 d-flex align-items-center gap-3">
+                                            <div class="avatar bg-blue-lt flex-shrink-0"><i class="ti ti-target-arrow"></i></div>
+                                            <div class="w-100">
+                                                <label class="form-label mb-1">
+                                                    Budget Planning (.xlsx) <span class="text-muted fw-normal fs-11">— opcional (ou aba Budget_Planning)</span>
+                                                </label>
+                                                <input type="file" class="form-control form-control-sm" name="arquivo_budget" accept=".xlsx">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 text-end">
+                                            <button type="submit" class="btn btn-purple-brand w-100">Atualizar BI</button>
                                         </div>
                                     </div>
                                     {% if erro %}
@@ -151,28 +199,94 @@
 
                             {% if resultados %}
                             <div class="tab-content">
-                                
+
                                 <!-- ========================================== -->
-                                <!-- DASHBOARD EXECUTIVO (LAYOUT DINÂMICO)      -->
+                                <!-- DASHBOARD EXECUTIVO                        -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade active show" id="tabs-kpis">
-                                    
+
                                     <!-- Cabeçalho e Filtros -->
-                                    <div class="d-flex align-items-center justify-content-between mb-4">
-                                        <h2 class="page-title m-0">Dashboard</h2>
-                                        <div class="d-flex gap-2 d-none d-md-flex">
-                                            <select class="form-select form-select-sm">
-                                                <option>Todos os Períodos</option>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                                        <h2 class="page-title m-0">Dashboard Executivo</h2>
+                                        <div class="d-flex gap-2">
+                                            <select id="filtro-periodo-dashboard" class="form-select form-select-sm" style="min-width: 170px;">
+                                                <option value="all">Todos os Períodos</option>
+                                                {% for mes in resultados.meses %}
+                                                    <option value="{{ loop.index0 }}" data-mes="{{ mes }}">{{ mes }}</option>
+                                                {% endfor %}
                                             </select>
-                                            <select class="form-select form-select-sm">
-                                                <option>Todas as Clínicas</option>
+                                            <select id="filtro-clinica-dashboard" class="form-select form-select-sm" style="min-width: 170px;">
+                                                <option value="all">Todas as Clínicas</option>
+                                                {% if resultados.clinicas is defined and resultados.clinicas %}
+                                                    {% for clinica in resultados.clinicas %}
+                                                        <option value="{{ clinica }}">{{ clinica }}</option>
+                                                    {% endfor %}
+                                                {% endif %}
                                             </select>
                                         </div>
                                     </div>
-                                    
+
+                                    <!-- CARDS DE KPIs EXECUTIVOS -->
+                                    <div class="row row-deck row-cards mb-4">
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card card-accent-purple">
+                                                <div class="card-body py-3">
+                                                    <div class="subheader">Receita Líquida</div>
+                                                    <div class="h2 mb-0 mt-1">
+                                                        R$ {{ "{:,.2f}".format(resultados.kpis.receita_total).replace(',','X').replace('.',',').replace('X','.') }}
+                                                    </div>
+                                                    <div class="text-muted fs-11 mt-1">Acumulado do período</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card card-accent-green">
+                                                <div class="card-body py-3">
+                                                    <div class="subheader">Margem EBITDA</div>
+                                                    <div class="h2 mb-0 mt-1 {% if resultados.kpis.margem_ebitda < 0 %}text-danger{% else %}text-green{% endif %}">
+                                                        {% if resultados.kpis.margem_ebitda > 0 %}+{% endif %}{{ "{:,.2f}".format(resultados.kpis.margem_ebitda).replace('.',',') }}%
+                                                    </div>
+                                                    <div class="text-muted fs-11 mt-1">
+                                                        Margem Líq.: {{ "{:,.1f}".format(resultados.kpis.margem_liquida).replace('.',',') }}%
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card card-accent-blue">
+                                                <div class="card-body py-3">
+                                                    <div class="subheader">Burn Rate Operacional</div>
+                                                    <div class="h2 mb-0 mt-1">
+                                                        R$ {{ "{:,.2f}".format(resultados.kpis.burn_rate).replace(',','X').replace('.',',').replace('X','.') }}
+                                                    </div>
+                                                    <div class="text-muted fs-11 mt-1">Média mensal de SG&amp;A</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="card card-accent-yellow">
+                                                <div class="card-body py-3">
+                                                    <div class="subheader">Autonomia de Caixa (Runway)</div>
+                                                    {% set runway_val = resultados.kpis.runway if resultados.kpis.runway is defined else (resultados.kpis.runway_meses if resultados.kpis.runway_meses is defined else none) %}
+                                                    {% if runway_val is not none %}
+                                                        {% if runway_val is number %}
+                                                            <div class="h2 mb-0 mt-1 {% if runway_val < 3 %}text-danger{% elif runway_val < 6 %}text-warning{% else %}text-green{% endif %}">
+                                                                {{ "{:,.1f}".format(runway_val).replace('.',',') }} meses
+                                                            </div>
+                                                        {% else %}
+                                                            <div class="h2 mb-0 mt-1">{{ runway_val }}</div>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <div class="h2 mb-0 mt-1 text-muted">—</div>
+                                                    {% endif %}
+                                                    <div class="text-muted fs-11 mt-1">Fôlego frente ao burn mensal</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <!-- LINHA 1: Gráficos de Área e Colunas -->
                                     <div class="row row-deck row-cards mb-4">
-                                        
                                         <!-- Gráfico da Esquerda: Área com Gradiente -->
                                         <div class="col-lg-7">
                                             <div class="card shadow-sm" style="border-radius: 12px;">
@@ -186,11 +300,7 @@
                                                             <div class="text-muted fs-5 mt-1"><i class="ti ti-trending-up"></i> Margem Média Acumulada</div>
                                                         </div>
                                                     </div>
-                                                    <div id="chart-area-gradient" style="min-height: 280px;"
-                                                         data-meses='{{ resultados.meses_originais | tojson | safe }}'
-                                                         data-receita='{{ resultados.grafico_receita | tojson | safe }}'
-                                                         data-ebitda='{{ resultados.grafico_ebitda | tojson | safe }}'>
-                                                    </div>
+                                                    <div id="chart-area-gradient" style="min-height: 280px;"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -208,11 +318,7 @@
                                                             <div class="text-muted fs-5 mt-1">Acumulado do Período</div>
                                                         </div>
                                                     </div>
-                                                    <div id="chart-bar-columns" style="min-height: 280px;"
-                                                         data-meses='{{ resultados.meses_originais | tojson | safe }}'
-                                                         data-receita='{{ resultados.grafico_receita | tojson | safe }}'
-                                                         data-ebitda='{{ resultados.grafico_ebitda | tojson | safe }}'>
-                                                    </div>
+                                                    <div id="chart-bar-columns" style="min-height: 280px;"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -226,12 +332,12 @@
                                                     <h3 class="card-title fw-bold">Detalhamento de Faturamento e Margens</h3>
                                                 </div>
                                                 <div class="table-responsive">
-                                                    <table class="table table-vcenter table-borderless mb-0">
+                                                    <table id="tabela-dashboard-resumo" class="table table-vcenter table-borderless mb-0">
                                                         <thead>
                                                             <tr>
                                                                 <th class="text-muted border-bottom">Indicador</th>
                                                                 {% for mes in resultados.meses %}
-                                                                    <th class="text-end text-muted border-bottom">{{ mes }}</th>
+                                                                    <th class="text-end text-muted border-bottom" data-col-idx="{{ loop.index0 }}">{{ mes }}</th>
                                                                 {% endfor %}
                                                             </tr>
                                                         </thead>
@@ -242,7 +348,7 @@
                                                                 <tr class="border-bottom">
                                                                     <td class="fw-bold">{{ linha }}</td>
                                                                     {% for val in valores %}
-                                                                        <td class="text-end">
+                                                                        <td class="text-end" data-col-idx="{{ loop.index0 }}">
                                                                             {% if '%' in linha %}
                                                                                 <span class="{% if val < 0 %}text-danger{% elif val > 0 %}text-green{% endif %}">
                                                                                     {{ "{:,.1f}".format(val).replace('.', ',') }}%
@@ -264,11 +370,11 @@
                                 </div>
 
                                 <!-- ========================================== -->
-                                <!-- DRE & FLUXO DE CAIXA (ISOLADO)             -->
+                                <!-- DRE & FLUXO DE CAIXA                       -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-dre">
                                     <h2 class="page-title mb-4">Demonstrativo de Resultados e Caixa</h2>
-                                    
+
                                     <h3 class="card-title mb-3">DRE Consolidada</h3>
                                     <div class="card mb-4">
                                         <div class="table-responsive">
@@ -331,12 +437,140 @@
                                 </div>
 
                                 <!-- ========================================== -->
-                                <!-- ANÁLISE CFO (IA) (ISOLADO)                 -->
+                                <!-- BUDGET PLANNING (ORÇADO vs REALIZADO)      -->
+                                <!-- ========================================== -->
+                                <div class="tab-pane fade" id="tabs-budget">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <div>
+                                            <h2 class="page-title m-0">
+                                                <i class="ti ti-target-arrow text-purple me-2"></i> Budget Planning — Orçado vs Realizado
+                                            </h2>
+                                            <p class="text-muted mb-0 mt-1">Acompanhamento de desvios, % Atingido, Análise Vertical (%AV), benchmarks ideais (CREEV) e reduções necessárias por grupo.</p>
+                                        </div>
+                                        {% if resultados.budget is defined and resultados.budget %}
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span id="budget-origem-badge" class="badge bg-purple-lt">Origem: carregando...</span>
+                                            <select id="budget-period-select" class="form-select form-select-sm" style="min-width: 170px;"></select>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if resultados.budget is defined and resultados.budget %}
+                                        <!-- KPIs Dinâmicos do Budget -->
+                                        <div class="row row-deck row-cards mb-4" id="budget-kpi-cards">
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-purple">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader">Receita (Real vs Orçado)</div>
+                                                        <div class="h2 mb-0 mt-1" id="bkpi-rec-val">—</div>
+                                                        <div class="text-muted fs-11 mt-1" id="bkpi-rec-sub">Atingimento: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-orange">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader">Custos &amp; Despesas</div>
+                                                        <div class="h2 mb-0 mt-1" id="bkpi-desp-val">—</div>
+                                                        <div class="text-muted fs-11 mt-1" id="bkpi-desp-sub">Desvio: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-green">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader">Resultado / EBITDA</div>
+                                                        <div class="h2 mb-0 mt-1" id="bkpi-res-val">—</div>
+                                                        <div class="text-muted fs-11 mt-1" id="bkpi-res-sub">Orçado: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-lg-3">
+                                                <div class="card card-accent-yellow">
+                                                    <div class="card-body py-3">
+                                                        <div class="subheader">Runway &amp; Redução Necessária</div>
+                                                        <div class="h2 mb-0 mt-1" id="bkpi-runway-val">—</div>
+                                                        <div class="text-muted fs-11 mt-1" id="bkpi-runway-sub">Ajuste mensal: —</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Gráficos ApexCharts Budget Planning -->
+                                        <div class="row row-deck row-cards mb-4">
+                                            <div class="col-lg-7">
+                                                <div class="card shadow-sm" style="border-radius: 12px;">
+                                                    <div class="card-header border-bottom-0 pb-0">
+                                                        <h3 class="card-title fw-bold">Previsto vs Realizado por Grupo</h3>
+                                                    </div>
+                                                    <div class="card-body pb-1">
+                                                        <div id="chart-budget-comparativo" style="min-height: 300px;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-5">
+                                                <div class="card shadow-sm" style="border-radius: 12px;">
+                                                    <div class="card-header border-bottom-0 pb-0">
+                                                        <h3 class="card-title fw-bold">%AV Realizado vs Benchmark Ideal</h3>
+                                                    </div>
+                                                    <div class="card-body pb-1">
+                                                        <div id="chart-budget-av" style="min-height: 300px;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Tabela Resumo por Grupo -->
+                                        <div class="card mb-4">
+                                            <div class="card-header d-flex justify-content-between align-items-center">
+                                                <h3 class="card-title m-0 fw-bold">Resumo por Grupo Orçamentário</h3>
+                                                <div class="d-flex gap-2">
+                                                    <button type="button" id="btn-budget-expand-all" class="btn btn-sm btn-outline-secondary">Expandir todas</button>
+                                                    <button type="button" id="btn-budget-collapse-all" class="btn btn-sm btn-outline-secondary">Recolher todas</button>
+                                                </div>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-vcenter table-sm card-table mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Grupo / Conta</th>
+                                                            <th class="text-end">Orçado (R$)</th>
+                                                            <th class="text-end">Realizado (R$)</th>
+                                                            <th class="text-end">Desvio (R$)</th>
+                                                            <th class="text-end">Desvio %</th>
+                                                            <th class="text-end">% Atingido</th>
+                                                            <th class="text-end">%AV Real.</th>
+                                                            <th class="text-end">Meta Ideal</th>
+                                                            <th class="text-end">Ajuste / Redução</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="budget-table-body">
+                                                        <tr>
+                                                            <td colspan="9" class="text-center text-muted py-4">Carregando dados orçamentários...</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div class="card card-accent-purple">
+                                            <div class="card-body p-4">
+                                                <h3 class="card-title mb-2">Módulo pronto — aguardando dados de orçamento do backend</h3>
+                                                <p class="text-muted mb-0">
+                                                    Envie uma planilha dedicada no campo <strong>Budget Planning (.xlsx)</strong>, adicione uma aba chamada <code>Budget_Planning</code> na Base Transacional Master ou ative o retorno de <code>resultados.budget</code> no <code>app.py</code> (modo estimativa automática via DRE).
+                                                </p>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- ANÁLISE CFO (IA)                           -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-analise">
                                     <h2 class="page-title mb-3"><i class="ti ti-brain text-info me-2"></i> Diagnóstico Inteligente (CFO Virtual)</h2>
                                     <p class="text-muted mb-4">Análise automatizada dos pontos fortes e gargalos críticos com base nas métricas da sua clínica.</p>
-                                    
+
                                     <div class="row row-cards">
                                         {% for item in resultados.insights %}
                                         <div class="col-md-6">
@@ -355,11 +589,11 @@
                                 </div>
 
                                 <!-- ========================================== -->
-                                <!-- MÓDULO 1 (ISOLADO - VISÃO MENSAL)          -->
+                                <!-- MÓDULO 1 (VISÃO MENSAL)                    -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-m1">
-                                    <h2 class="page-title mb-4"><i class="ti ti-users text-warning me-2"></i> M1. Comercial, Clientes & Setores</h2>
-                                    
+                                    <h2 class="page-title mb-4"><i class="ti ti-users text-warning me-2"></i> M1. Comercial, Clientes &amp; Setores</h2>
+
                                     <div class="row row-deck row-cards mb-4">
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card">
@@ -395,14 +629,13 @@
                                         </div>
                                     </div>
 
-                                    <h3 class="card-title mb-3">Receita por Setor (Evolução Mensal & Revenue Take)</h3>
+                                    <h3 class="card-title mb-3">Receita por Setor (Evolução Mensal &amp; Revenue Take)</h3>
                                     <div class="card mb-4">
                                         <div class="table-responsive">
                                             <table class="table table-vcenter table-sm card-table">
                                                 <thead>
                                                     <tr>
                                                         <th>Setor / Unidade de Negócio</th>
-                                                        <!-- Colunas dinâmicas de meses -->
                                                         {% for mes in resultados.meses %}
                                                             <th class="text-end">{{ mes }}</th>
                                                         {% endfor %}
@@ -415,8 +648,6 @@
                                                     {% for row in resultados.setores %}
                                                     <tr>
                                                         <td class="fw-bold">{{ row.Setor }}</td>
-                                                        
-                                                        <!-- Valores mensais iterados dinamicamente -->
                                                         {% if row.valores_mensais %}
                                                             {% for val in row.valores_mensais %}
                                                                 <td class="text-end">R$ {{ "{:,.2f}".format(val).replace(',','X').replace('.',',').replace('X','.') }}</td>
@@ -426,7 +657,6 @@
                                                                 <td class="text-end text-muted">-</td>
                                                             {% endfor %}
                                                         {% endif %}
-
                                                         <td class="text-end fw-bold">R$ {{ "{:,.2f}".format(row.Receita).replace(',','X').replace('.',',').replace('X','.') }}</td>
                                                         <td class="text-end fw-bold text-info">{{ "{:,.1f}".format(row.Percentual).replace('.',',') }}%</td>
                                                         <td>
@@ -443,32 +673,30 @@
                                 </div>
 
                                 <!-- ========================================== -->
-                                <!-- MÓDULO 2 (ISOLADO - AUDITORIA DE CUSTOS)   -->
+                                <!-- MÓDULO 2 (AUDITORIA DE CUSTOS)             -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-m2">
                                     <h2 class="page-title mb-4"><i class="ti ti-file-invoice text-warning me-2"></i> M2. Auditoria Avançada de Custos</h2>
-                                    <p class="text-muted mb-4">Auditoria detalhada dos ofensores de margem: acompanhe o comportamento histórico dos Custos Variáveis (COGS) e Fixos Operacionais (SG&A) frente à receita.</p>
-                                    
-                                    <!-- KPIs Resumo -->
+                                    <p class="text-muted mb-4">Auditoria detalhada dos ofensores de margem: acompanhe o comportamento histórico dos Custos Variáveis (COGS) e Fixos Operacionais (SG&amp;A) frente à receita.</p>
+
                                     <div class="row row-cards mb-4">
                                         <div class="col-md-6">
                                             <div class="card p-4 card-accent-orange">
                                                 <h3 class="card-title text-orange mb-3">Comprometimento de Custos Variáveis (COGS)</h3>
                                                 <div class="h1 mb-2">{{ "{:,.1f}".format(resultados.kpis.ineficiencia_cogs).replace('.',',') }}%</div>
-                                                <p class="text-muted fs-11">Percentual consumido da Receita Líquida com CPV, insumos, medicamentos e laboratórios (Recomendado: máximo de 40%).</p>
+                                                <p class="text-muted fs-11 mb-0">Percentual consumido da Receita Líquida com CPV, insumos, medicamentos e laboratórios (Recomendado: máximo de 40%).</p>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="card p-4 card-accent-blue">
-                                                <h3 class="card-title text-blue mb-3">Burn Rate Operacional (SG&A)</h3>
+                                                <h3 class="card-title text-blue mb-3">Burn Rate Operacional (SG&amp;A)</h3>
                                                 <div class="h1 mb-2">R$ {{ "{:,.2f}".format(resultados.kpis.burn_rate).replace(',','X').replace('.',',').replace('X','.') }}</div>
-                                                <p class="text-muted fs-11">Média mensal de queima de caixa com despesas administrativas, pessoal, aluguel e estrutura fixa.</p>
+                                                <p class="text-muted fs-11 mb-0">Média mensal de queima de caixa com despesas administrativas, pessoal, aluguel e estrutura fixa.</p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- Tabela de Evolução Mensal dos Custos -->
-                                    <h3 class="card-title mb-3">Evolução Mensal de Ofensores (COGS vs SG&A)</h3>
+                                    <h3 class="card-title mb-3">Evolução Mensal de Ofensores (COGS vs SG&amp;A)</h3>
                                     <div class="card mb-4">
                                         <div class="table-responsive">
                                             <table class="table table-vcenter table-sm card-table">
@@ -478,8 +706,8 @@
                                                         <th class="text-end">Receita Líquida</th>
                                                         <th class="text-end text-orange">COGS (R$)</th>
                                                         <th class="text-end text-orange">COGS (%)</th>
-                                                        <th class="text-end text-blue">SG&A (R$)</th>
-                                                        <th class="text-end text-blue">SG&A (%)</th>
+                                                        <th class="text-end text-blue">SG&amp;A (R$)</th>
+                                                        <th class="text-end text-blue">SG&amp;A (%)</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -487,12 +715,8 @@
                                                     <tr class="{% if resultados.meses[i] == 'ACUMULADO' %}linha-total{% endif %}">
                                                         <td class="fw-bold">{{ resultados.meses[i] }}</td>
                                                         <td class="text-end">R$ {{ "{:,.2f}".format(resultados.dre['RECEITA LÍQUIDA'][i]).replace(',','X').replace('.',',').replace('X','.') }}</td>
-                                                        
-                                                        <!-- Dados COGS -->
                                                         <td class="text-end">R$ {{ "{:,.2f}".format(resultados.dre['Custos Variáveis (COGS)'][i] | abs).replace(',','X').replace('.',',').replace('X','.') }}</td>
                                                         <td class="text-end fw-bold text-orange">{{ "{:,.1f}".format(resultados.dre['COGS (% da Receita)'][i]).replace('.',',') }}%</td>
-                                                        
-                                                        <!-- Dados SG&A -->
                                                         <td class="text-end">R$ {{ "{:,.2f}".format(resultados.dre['Despesas Operacionais (SG&A)'][i] | abs).replace(',','X').replace('.',',').replace('X','.') }}</td>
                                                         <td class="text-end fw-bold text-blue">{{ "{:,.1f}".format(resultados.dre['SG&A (% da Receita)'][i]).replace('.',',') }}%</td>
                                                     </tr>
@@ -501,7 +725,6 @@
                                             </table>
                                         </div>
                                     </div>
-                                    
                                 </div>
 
                                 <!-- ========================================== -->
@@ -509,11 +732,11 @@
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-m3">
                                     <h2 class="page-title mb-4">
-                                        <i class="ti ti-chart-arcs text-warning me-2"></i> 
+                                        <i class="ti ti-chart-arcs text-warning me-2"></i>
                                         M3. Indicadores de CREEV<span class="text-muted fs-5 fw-normal"> (Crescimento, Rentabilidade, Eficiência, Endividamento e Valuation)</span>
                                     </h2>
-                                    
-                                    <!-- Linha 1: Crescimento, Rentabilidad e Endividamento -->
+
+                                    <!-- Linha 1: Crescimento, Rentabilidade e Endividamento -->
                                     <div class="row row-deck row-cards mb-3">
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card p-3 text-center card-accent-purple">
@@ -541,7 +764,7 @@
                                         <div class="col-sm-6 col-lg-3">
                                             <div class="card p-3 text-center card-accent-blue">
                                                 <div class="subheader mb-1">Valuation (EV / EBITDA)</div>
-                                                <div class="h2 text-blue mb-0">6.5x</div>
+                                                <div class="h2 text-blue mb-0">{{ "{:,.1f}".format(resultados.kpis.ev_ebitda if resultados.kpis.ev_ebitda is defined else 6.5).replace('.',',') }}x</div>
                                                 <span class="text-muted fs-10 mt-1">Múltiplo de Mercado Est.</span>
                                             </div>
                                         </div>
@@ -583,12 +806,12 @@
                                 </div>
 
                                 <!-- ========================================== -->
-                                <!-- MÓDULO 4 (ISOLADO - VISÃO MENSAL E ACUMULADA) -->
+                                <!-- MÓDULO 4 (VISÃO MENSAL E ACUMULADA)        -->
                                 <!-- ========================================== -->
                                 <div class="tab-pane fade" id="tabs-m4">
-                                    <h2 class="page-title mb-4"><i class="ti ti-stethoscope text-warning me-2"></i> M4. Produtividade & Eficiência da Equipe Clínica</h2>
+                                    <h2 class="page-title mb-4"><i class="ti ti-stethoscope text-warning me-2"></i> M4. Produtividade &amp; Eficiência da Equipe Clínica</h2>
                                     <p class="text-muted mb-4">Acompanhe a evolução de metas mês a mês e o custo percentual das comissões pagas frente à receita gerada por cada profissional.</p>
-                                    
+
                                     <!-- TABELA 1: Evolução Mensal -->
                                     <h3 class="card-title mb-3">Evolução Mensal (Realizado vs Meta)</h3>
                                     <div class="card mb-4">
@@ -608,9 +831,11 @@
                                                     <tr>
                                                         <td class="fw-bold">{{ v.Veterinario }}</td>
                                                         {% for i in range(resultados.meses | length) %}
-                                                            <td class="text-end">R$ {{ "{:,.2f}".format(v.Realizados_Mes[i]).replace(',','X').replace('.',',').replace('X','.') }}</td>
+                                                            {% set real_m = v.Realizados_Mes[i] if i < (v.Realizados_Mes | length) else 0 %}
+                                                            {% set meta_m = v.Metas_Mes[i] if i < (v.Metas_Mes | length) else 0 %}
+                                                            <td class="text-end">R$ {{ "{:,.2f}".format(real_m).replace(',','X').replace('.',',').replace('X','.') }}</td>
                                                             <td class="text-end">
-                                                                {% set ating = (v.Realizados_Mes[i] / v.Metas_Mes[i] * 100) if v.Metas_Mes[i] > 0 else 0 %}
+                                                                {% set ating = (real_m / meta_m * 100) if meta_m > 0 else 0 %}
                                                                 <span class="badge {% if ating >= 100 %}bg-green-lt{% else %}bg-orange-lt{% endif %}">
                                                                     {{ "{:,.1f}".format(ating).replace('.',',') }}%
                                                                 </span>
@@ -623,8 +848,8 @@
                                         </div>
                                     </div>
 
-                                    <!-- TABELA 2: Fechamento Acumulado (Original Atualizada) -->
-                                    <h3 class="card-title mb-3">Consolidado Acumulado & Eficiência de Custos</h3>
+                                    <!-- TABELA 2: Fechamento Acumulado -->
+                                    <h3 class="card-title mb-3">Consolidado Acumulado &amp; Eficiência de Custos</h3>
                                     <div class="card mb-4">
                                         <div class="table-responsive">
                                             <table class="table table-vcenter table-sm card-table">
@@ -660,10 +885,20 @@
                                             </table>
                                         </div>
                                     </div>
-                                    
                                 </div>
 
                             </div>
+
+                            <!-- JSONs Seguros para JS -->
+                            <script type="application/json" id="dashboard-data-json">{{ {
+                                "meses_originais": (resultados.meses_originais if resultados.meses_originais is defined else resultados.meses),
+                                "meses": resultados.meses,
+                                "receita": resultados.grafico_receita,
+                                "ebitda": resultados.grafico_ebitda
+                            } | tojson }}</script>
+                            {% if resultados.budget is defined and resultados.budget %}
+                            <script type="application/json" id="budget-data-json">{{ resultados.budget | tojson }}</script>
+                            {% endif %}
                             {% endif %}
                         </div>
                     </div>
@@ -676,171 +911,541 @@
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-    const htmlTag = document.documentElement;
-    const btnToggle = document.getElementById('btn-theme-toggle');
-    const themeIcon = document.getElementById('theme-icon');
-    const themeText = document.getElementById('theme-text');
+            const htmlTag = document.documentElement;
+            const btnToggle = document.getElementById('btn-theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
 
-    // 1. Variáveis globais para armazenar os gráficos na memória
-    let chartAreaInstance = null;
-    let chartBarInstance = null;
+            // Helpers de formatação pt-BR
+            const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+            const fmtBRL = (v) => (typeof v === 'number' && isFinite(v)) ? brlFmt.format(v) : '—';
+            const fmtBRLShort = (v) => (typeof v === 'number' && isFinite(v)) ? 'R$ ' + Math.round(v).toLocaleString('pt-BR') : '—';
+            const fmtPct = (v) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(1).replace('.', ',') + '%' : '—';
+            const toNum = (v) => {
+                if (typeof v === 'number') return isFinite(v) ? v : null;
+                if (typeof v === 'string') {
+                    const cleaned = v.replace(/[R$\s%]/g, '').replace(/\./g, '').replace(',', '.');
+                    const n = parseFloat(cleaned);
+                    return isFinite(n) ? n : null;
+                }
+                return null;
+            };
+            const pick = (obj, keys, fallback = null) => {
+                if (!obj || typeof obj !== 'object') return fallback;
+                for (const k of keys) {
+                    if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k];
+                }
+                return fallback;
+            };
+            const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+            ));
 
-    // 2. Função que injeta as novas cores sem recarregar a página e mantém a formatação
-    function atualizarCoresGraficos(isDark) {
-        const textColor = isDark ? '#8b949e' : '#64748b';
-        const gridColor = isDark ? '#30363d' : '#e2e8f0';
-        const tooltipTheme = isDark ? 'dark' : 'light';
-
-        if (chartAreaInstance) {
-            chartAreaInstance.updateOptions({
-                xaxis: { labels: { style: { colors: textColor } } },
-                yaxis: { 
-                    labels: { 
-                        style: { colors: textColor },
-                        formatter: function(val) {
-                            return "R$ " + Math.round(val).toLocaleString('pt-BR');
-                        }
-                    } 
-                },
-                grid: { borderColor: gridColor },
-                legend: { labels: { colors: textColor } },
-                tooltip: { theme: tooltipTheme }
-            });
-        }
-
-        if (chartBarInstance) {
-            chartBarInstance.updateOptions({
-                xaxis: { labels: { style: { colors: textColor } } },
-                legend: { labels: { colors: textColor } },
-                tooltip: { theme: tooltipTheme }
-            });
-        }
-    }
-
-    // 3. Alternância de Tema Claro/Escuro
-    if (btnToggle) {
-        btnToggle.addEventListener('click', function () {
-            const currentTheme = htmlTag.getAttribute('data-bs-theme');
-            let isDarkNow = false;
-
-            if (currentTheme === 'dark') {
-                htmlTag.setAttribute('data-bs-theme', 'light');
-                themeIcon.className = 'ti ti-moon';
-                themeText.textContent = 'Modo Escuro';
-                isDarkNow = false;
-            } else {
-                htmlTag.setAttribute('data-bs-theme', 'dark');
-                themeIcon.className = 'ti ti-sun';
-                themeText.textContent = 'Modo Claro';
-                isDarkNow = true;
+            // 1. Restaura preferência de tema salva
+            function aplicarTemaUI(isDark) {
+                htmlTag.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+                if (themeIcon) themeIcon.className = isDark ? 'ti ti-sun' : 'ti ti-moon';
+                if (themeText) themeText.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
             }
 
-            // Dispara a atualização visual dos gráficos instantaneamente
-            atualizarCoresGraficos(isDarkNow);
-        });
-    }
+            const savedTheme = localStorage.getItem('pf_bi_theme');
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                aplicarTemaUI(savedTheme === 'dark');
+            }
 
-    // 4. Controle manual das abas
-    const navLinks = document.querySelectorAll('.nav-vertical .nav-link');
-    const tabPanes = document.querySelectorAll('.tab-content > .tab-pane');
-
-    tabPanes.forEach(pane => {
-        if (!pane.classList.contains('active') && !pane.classList.contains('show')) {
-            pane.style.display = 'none';
-        } else {
-            pane.style.display = 'block';
-        }
-    });
-
-    navLinks.forEach(link => {
-        link.addEventListener('click', function (e) {
-            const targetId = this.getAttribute('href');
-            if (!targetId || !targetId.startsWith('#')) return;
-
-            e.preventDefault();
-
-            navLinks.forEach(l => l.classList.remove('active'));
-            this.classList.add('active');
-
-            tabPanes.forEach(pane => {
-                pane.classList.remove('active', 'show');
-                pane.style.display = 'none';
+            // 2. Aplica largura das barras de progresso (M1) a partir de data-width
+            document.querySelectorAll('.progress-bar[data-width]').forEach(bar => {
+                const raw = (bar.getAttribute('data-width') || '').trim();
+                if (!raw) return;
+                const val = raw.endsWith('%') ? raw : `${raw}%`;
+                bar.style.setProperty('--w', val);
+                bar.style.width = val;
             });
 
-            const targetPane = document.querySelector(targetId);
-            if (targetPane) {
-                targetPane.style.display = 'block';
-                targetPane.classList.add('active', 'show');
+            // 3. Instâncias globais dos gráficos ApexCharts
+            let chartAreaInstance = null;
+            let chartBarInstance = null;
+            let chartBudgetCompInstance = null;
+            let chartBudgetAvInstance = null;
+
+            function getThemeTokens(isDark) {
+                return {
+                    textColor: isDark ? '#8b949e' : '#64748b',
+                    gridColor: isDark ? '#30363d' : '#e2e8f0',
+                    tooltipTheme: isDark ? 'dark' : 'light'
+                };
             }
-        });
-    });
 
-    // 5. Inicialização e Renderização dos Gráficos ApexCharts
-    const isDark = htmlTag.getAttribute('data-bs-theme') === 'dark';
-    const textColor = isDark ? '#8b949e' : '#64748b';
-    const gridColor = isDark ? '#30363d' : '#e2e8f0';
-    const tooltipTheme = isDark ? 'dark' : 'light';
-    const colors = ["#f59e0b", "#8b5cf6"];
+            function atualizarCoresGraficos(isDark) {
+                const { textColor, gridColor, tooltipTheme } = getThemeTokens(isDark);
 
-    const chartAreaEl = document.getElementById('chart-area-gradient');
-    if (chartAreaEl && chartAreaEl.dataset.meses) {
-        const meses = JSON.parse(chartAreaEl.dataset.meses);
-        const receita = JSON.parse(chartAreaEl.dataset.receita);
-        const ebitda = JSON.parse(chartAreaEl.dataset.ebitda);
+                if (chartAreaInstance) {
+                    chartAreaInstance.updateOptions({
+                        xaxis: { labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                        yaxis: { labels: { style: { colors: textColor }, formatter: fmtBRLShort } },
+                        grid: { borderColor: gridColor, strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: true } } },
+                        legend: { labels: { colors: textColor } },
+                        tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
+                    });
+                }
 
-        chartAreaInstance = new ApexCharts(chartAreaEl, {
-            chart: { type: "area", height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
-            series: [
-                { name: "Receita", data: receita },
-                { name: "EBITDA", data: ebitda }
-            ],
-            xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
-            yaxis: {
-                labels: {
-                    style: { colors: textColor },
-                    formatter: function(val) {
-                        return "R$ " + Math.round(val).toLocaleString('pt-BR');
+                if (chartBarInstance) {
+                    chartBarInstance.updateOptions({
+                        xaxis: { labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                        yaxis: { show: false },
+                        legend: { labels: { colors: textColor } },
+                        tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
+                    });
+                }
+
+                if (chartBudgetCompInstance) {
+                    chartBudgetCompInstance.updateOptions({
+                        xaxis: { labels: { style: { colors: textColor } } },
+                        yaxis: { labels: { style: { colors: textColor }, formatter: fmtBRLShort } },
+                        grid: { borderColor: gridColor, strokeDashArray: 4 },
+                        legend: { labels: { colors: textColor } },
+                        tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
+                    });
+                }
+
+                if (chartBudgetAvInstance) {
+                    chartBudgetAvInstance.updateOptions({
+                        xaxis: { labels: { style: { colors: textColor }, formatter: (v) => fmtPct(v) } },
+                        yaxis: { labels: { style: { colors: textColor } } },
+                        grid: { borderColor: gridColor, strokeDashArray: 4 },
+                        legend: { labels: { colors: textColor } },
+                        tooltip: { theme: tooltipTheme, y: { formatter: (v) => fmtPct(v) } }
+                    });
+                }
+            }
+
+            if (btnToggle) {
+                btnToggle.addEventListener('click', function () {
+                    const isDarkNow = htmlTag.getAttribute('data-bs-theme') !== 'dark';
+                    aplicarTemaUI(isDarkNow);
+                    localStorage.setItem('pf_bi_theme', isDarkNow ? 'dark' : 'light');
+                    atualizarCoresGraficos(isDarkNow);
+                });
+            }
+
+            // 4. Inicialização dos Gráficos do Dashboard + Filtro de Período
+            let dashboardData = null;
+            const dashJsonEl = document.getElementById('dashboard-data-json');
+            if (dashJsonEl) {
+                try { dashboardData = JSON.parse(dashJsonEl.textContent); }
+                catch (err) { console.warn('Erro ao ler dashboard-data-json:', err); }
+            }
+
+            function renderDashboardCharts(meses, receita, ebitda) {
+                const isDark = htmlTag.getAttribute('data-bs-theme') === 'dark';
+                const { textColor, gridColor, tooltipTheme } = getThemeTokens(isDark);
+                const colors = ['#f59e0b', '#8b5cf6'];
+
+                const chartAreaEl = document.getElementById('chart-area-gradient');
+                if (chartAreaEl) {
+                    if (chartAreaInstance) {
+                        chartAreaInstance.updateOptions({ xaxis: { categories: meses } });
+                        chartAreaInstance.updateSeries([
+                            { name: 'Receita', data: receita },
+                            { name: 'EBITDA', data: ebitda }
+                        ]);
+                    } else {
+                        chartAreaInstance = new ApexCharts(chartAreaEl, {
+                            chart: { type: 'area', height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+                            series: [
+                                { name: 'Receita', data: receita },
+                                { name: 'EBITDA', data: ebitda }
+                            ],
+                            xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                            yaxis: { labels: { style: { colors: textColor }, formatter: fmtBRLShort } },
+                            colors: colors,
+                            fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.0, stops: [0, 90, 100] } },
+                            stroke: { curve: 'smooth', width: 3 },
+                            dataLabels: { enabled: false },
+                            grid: { borderColor: gridColor, strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: true } } },
+                            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+                            tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
+                        });
+                        chartAreaInstance.render();
                     }
                 }
-            },
-            colors: colors,
-            fill: {
-                type: 'gradient',
-                gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.0, stops: [0, 90, 100] }
-            },
-            stroke: { curve: 'smooth', width: 3 },
-            dataLabels: { enabled: false },
-            grid: { borderColor: gridColor, strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: true } } },
-            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
-            tooltip: { theme: tooltipTheme, y: { formatter: (val) => "R$ " + val.toLocaleString('pt-BR') } }
-        });
-        chartAreaInstance.render();
-    }
 
-    const chartBarEl = document.getElementById('chart-bar-columns');
-    if (chartBarEl && chartBarEl.dataset.meses) {
-        const meses = JSON.parse(chartBarEl.dataset.meses);
-        const receita = JSON.parse(chartBarEl.dataset.receita);
-        const ebitda = JSON.parse(chartBarEl.dataset.ebitda);
+                const chartBarEl = document.getElementById('chart-bar-columns');
+                if (chartBarEl) {
+                    if (chartBarInstance) {
+                        chartBarInstance.updateOptions({ xaxis: { categories: meses } });
+                        chartBarInstance.updateSeries([
+                            { name: 'Receita', data: receita },
+                            { name: 'EBITDA', data: ebitda }
+                        ]);
+                    } else {
+                        chartBarInstance = new ApexCharts(chartBarEl, {
+                            chart: { type: 'bar', height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+                            series: [
+                                { name: 'Receita', data: receita },
+                                { name: 'EBITDA', data: ebitda }
+                            ],
+                            xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                            yaxis: { show: false },
+                            colors: colors,
+                            plotOptions: { bar: { columnWidth: '55%', borderRadius: 4 } },
+                            dataLabels: { enabled: false },
+                            grid: { show: false },
+                            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+                            tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
+                        });
+                        chartBarInstance.render();
+                    }
+                }
+            }
 
-        chartBarInstance = new ApexCharts(chartBarEl, {
-            chart: { type: "bar", height: 280, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
-            series: [
-                { name: "Receita", data: receita },
-                { name: "EBITDA", data: ebitda }
-            ],
-            xaxis: { categories: meses, labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
-            yaxis: { show: false }, 
-            colors: colors,
-            plotOptions: { bar: { columnWidth: '55%', borderRadius: 4 } },
-            dataLabels: { enabled: false },
-            grid: { show: false }, 
-            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
-            tooltip: { theme: tooltipTheme, y: { formatter: (val) => "R$ " + val.toLocaleString('pt-BR') } }
+            if (dashboardData) {
+                renderDashboardCharts(dashboardData.meses_originais || [], dashboardData.receita || [], dashboardData.ebitda || []);
+            }
+
+            const filtroPeriodoDash = document.getElementById('filtro-periodo-dashboard');
+            if (filtroPeriodoDash && dashboardData) {
+                filtroPeriodoDash.addEventListener('change', function () {
+                    const val = this.value;
+                    const tabela = document.getElementById('tabela-dashboard-resumo');
+                    if (tabela) {
+                        tabela.querySelectorAll('[data-col-idx]').forEach(cell => {
+                            cell.style.display = (val === 'all' || cell.getAttribute('data-col-idx') === val) ? '' : 'none';
+                        });
+                    }
+
+                    const mesesOrig = dashboardData.meses_originais || [];
+                    const recOrig = dashboardData.receita || [];
+                    const ebitdaOrig = dashboardData.ebitda || [];
+                    if (val === 'all') {
+                        renderDashboardCharts(mesesOrig, recOrig, ebitdaOrig);
+                    } else {
+                        const selectedOption = this.options[this.selectedIndex];
+                        const mesNome = selectedOption ? selectedOption.getAttribute('data-mes') : '';
+                        const chartIdx = mesesOrig.indexOf(mesNome);
+                        if (chartIdx >= 0) {
+                            renderDashboardCharts([mesesOrig[chartIdx]], [recOrig[chartIdx]], [ebitdaOrig[chartIdx]]);
+                        } else {
+                            renderDashboardCharts(mesesOrig, recOrig, ebitdaOrig);
+                        }
+                    }
+                });
+            }
+
+            // 5. Budget Planning (dados via #budget-data-json)
+            let budgetData = null;
+            let budgetRenderedPeriod = null;
+            let budgetDirty = true;
+
+            const budgetJsonEl = document.getElementById('budget-data-json');
+            if (budgetJsonEl) {
+                try { budgetData = JSON.parse(budgetJsonEl.textContent); }
+                catch (err) { console.warn('Erro ao ler budget-data-json:', err); }
+            }
+
+            function getBudgetPeriodObj(periodKey) {
+                if (!budgetData) return null;
+                const map = budgetData.periodos || budgetData.por_periodo || {};
+                return map[periodKey] || null;
+            }
+
+            function normalizeBudgetGroups(periodObj) {
+                const rawGroups = pick(periodObj, ['grupos', 'resumo_grupos', 'tabela_grupos', 'resumo'], []);
+                const rawAccounts = pick(periodObj, ['contas', 'detalhamento', 'analitico', 'itens'], []);
+
+                const accountsByGroup = {};
+                if (Array.isArray(rawAccounts)) {
+                    rawAccounts.forEach(acc => {
+                        const gName = pick(acc, ['grupo', 'Grupo', 'categoria', 'Categoria'], 'Outros');
+                        if (!accountsByGroup[gName]) accountsByGroup[gName] = [];
+                        accountsByGroup[gName].push(acc);
+                    });
+                }
+
+                if (!Array.isArray(rawGroups)) return [];
+                return rawGroups.map(g => {
+                    const nome = pick(g, ['grupo', 'Grupo', 'nome', 'categoria', 'descricao'], 'Grupo');
+                    const orcado = toNum(pick(g, ['orcado', 'previsto', 'budget', 'meta', 'valor_orcado', 'Orcado', 'Previsto']));
+                    const realizado = toNum(pick(g, ['realizado', 'actual', 'valor_realizado', 'Realizado']));
+                    let desvio = toNum(pick(g, ['desvio', 'desvio_abs', 'desvio_rs', 'variacao', 'Desvio']));
+                    if (desvio === null && orcado !== null && realizado !== null) desvio = realizado - orcado;
+                    let desvioPct = toNum(pick(g, ['desvio_pct', 'desvio_percentual', 'variacao_pct', 'Desvio_Pct']));
+                    if (desvioPct === null && desvio !== null && orcado && orcado !== 0) desvioPct = (desvio / Math.abs(orcado)) * 100;
+                    let atingido = toNum(pick(g, ['atingido_pct', 'pct_atingido', 'atingimento', 'Atingido_Pct']));
+                    if (atingido === null && realizado !== null && orcado && orcado !== 0) atingido = (realizado / orcado) * 100;
+                    const avPct = toNum(pick(g, ['av_pct', 'pct_av', 'av_realizado', 'AV_Pct']));
+                    const idealPct = toNum(pick(g, ['ideal_pct', 'meta_ideal', 'benchmark_ideal', 'av_ideal', 'Ideal_Pct']));
+                    const reducao = toNum(pick(g, ['reducao_necessaria', 'ajuste_mensal', 'reducao_mensal', 'Reducao_Necessaria']));
+                    const nestedContas = pick(g, ['contas', 'itens', 'detalhes'], null);
+                    const contas = Array.isArray(nestedContas) ? nestedContas : (accountsByGroup[nome] || []);
+                    return { nome, orcado, realizado, desvio, desvioPct, atingido, avPct, idealPct, reducao, contas };
+                });
+            }
+
+            function renderBudgetView(periodKey, forceCharts) {
+                if (!budgetData) return;
+                const pObj = getBudgetPeriodObj(periodKey);
+                if (!pObj) return;
+
+                const kpis = pObj.kpis || pObj.resumo_kpis || {};
+                const groups = normalizeBudgetGroups(pObj);
+
+                // Origem
+                const origemEl = document.getElementById('budget-origem-badge');
+                if (origemEl) {
+                    const origemTxt = pick(budgetData, ['origem', 'fonte', 'source', 'modo'], 'Base integrada');
+                    origemEl.textContent = `Origem: ${origemTxt}`;
+                }
+
+                // KPI Cards
+                const recReal = toNum(pick(kpis, ['receita_realizada', 'receita_real', 'realizado_receita']));
+                const recOrc = toNum(pick(kpis, ['receita_orcada', 'receita_prevista', 'orcado_receita']));
+                const recAting = toNum(pick(kpis, ['receita_atingido_pct', 'receita_atingimento'])) ?? (recReal !== null && recOrc ? (recReal / recOrc) * 100 : null);
+
+                const despReal = toNum(pick(kpis, ['despesa_realizada', 'despesas_realizadas', 'custos_realizados', 'despesas_real']));
+                const despOrc = toNum(pick(kpis, ['despesa_orcada', 'despesas_orcadas', 'custos_orcados', 'despesas_orc']));
+                const despDesvPct = toNum(pick(kpis, ['despesa_desvio_pct', 'despesas_desvio_pct'])) ?? (despReal !== null && despOrc ? ((despReal - despOrc) / Math.abs(despOrc)) * 100 : null);
+
+                const resReal = toNum(pick(kpis, ['resultado_realizado', 'ebitda_realizado', 'lucro_realizado']));
+                const resOrc = toNum(pick(kpis, ['resultado_orcado', 'ebitda_orcado', 'lucro_orcado']));
+
+                const runway = toNum(pick(kpis, ['runway_meses', 'runway', 'autonomia_caixa']));
+                const reducaoTotal = toNum(pick(kpis, ['reducao_total', 'reducao_mensal_total', 'ajuste_mensal_total']));
+
+                const setEl = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+                setEl('bkpi-rec-val', recReal !== null ? fmtBRL(recReal) : '—');
+                setEl('bkpi-rec-sub', `Orçado: ${fmtBRL(recOrc)} | Ating.: ${fmtPct(recAting)}`);
+                setEl('bkpi-desp-val', despReal !== null ? fmtBRL(despReal) : '—');
+                setEl('bkpi-desp-sub', `Orçado: ${fmtBRL(despOrc)} | Desvio: ${fmtPct(despDesvPct)}`);
+                setEl('bkpi-res-val', resReal !== null ? fmtBRL(resReal) : '—');
+                setEl('bkpi-res-sub', `Orçado: ${fmtBRL(resOrc)}`);
+                setEl('bkpi-runway-val', runway !== null ? `${runway.toFixed(1).replace('.', ',')} meses` : '—');
+                setEl('bkpi-runway-sub', `Redução necessária: ${reducaoTotal !== null ? fmtBRL(reducaoTotal) : '—'}`);
+
+                // Tabela Resumo + Linhas Expansíveis
+                const tbody = document.getElementById('budget-table-body');
+                if (tbody) {
+                    if (groups.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Nenhum grupo orçamentário encontrado para este período.</td></tr>';
+                    } else {
+                        const rowsHtml = [];
+                        groups.forEach((g, idx) => {
+                            const hasChildren = g.contas && g.contas.length > 0;
+                            const desvioCls = (g.desvio !== null && g.desvio !== 0) ? (g.desvio > 0 ? 'text-warning' : 'text-green') : '';
+                            const atingBadge = g.atingido === null ? '—' : `<span class="badge ${g.atingido >= 100 ? 'bg-green-lt' : 'bg-orange-lt'}">${fmtPct(g.atingido)}</span>`;
+                            rowsHtml.push(`
+                                <tr class="budget-group-row" data-group-idx="${idx}">
+                                    <td class="fw-bold">
+                                        ${hasChildren ? '<i class="ti ti-chevron-right budget-chevron me-1 text-muted"></i>' : '<span class="me-3"></span>'}
+                                        ${escapeHtml(g.nome)}
+                                    </td>
+                                    <td class="text-end">${fmtBRL(g.orcado)}</td>
+                                    <td class="text-end fw-bold">${fmtBRL(g.realizado)}</td>
+                                    <td class="text-end ${desvioCls}">${fmtBRL(g.desvio)}</td>
+                                    <td class="text-end ${desvioCls}">${fmtPct(g.desvioPct)}</td>
+                                    <td class="text-end">${atingBadge}</td>
+                                    <td class="text-end text-info">${fmtPct(g.avPct)}</td>
+                                    <td class="text-end text-muted">${fmtPct(g.idealPct)}</td>
+                                    <td class="text-end">${g.reducao !== null && g.reducao > 0 ? `<span class="text-danger fw-bold">${fmtBRL(g.reducao)}</span>` : '—'}</td>
+                                </tr>
+                            `);
+
+                            if (hasChildren) {
+                                g.contas.forEach(acc => {
+                                    const aNome = pick(acc, ['conta', 'Conta', 'nome', 'descricao', 'categoria'], 'Conta');
+                                    const aOrc = toNum(pick(acc, ['orcado', 'previsto', 'valor_orcado', 'Orcado']));
+                                    const aReal = toNum(pick(acc, ['realizado', 'valor_realizado', 'Realizado']));
+                                    let aDesv = toNum(pick(acc, ['desvio', 'desvio_abs', 'Desvio']));
+                                    if (aDesv === null && aOrc !== null && aReal !== null) aDesv = aReal - aOrc;
+                                    const aDesvPct = toNum(pick(acc, ['desvio_pct', 'variacao_pct'])) ?? (aDesv !== null && aOrc ? (aDesv / Math.abs(aOrc)) * 100 : null);
+                                    const aAting = toNum(pick(acc, ['atingido_pct', 'pct_atingido'])) ?? (aReal !== null && aOrc ? (aReal / aOrc) * 100 : null);
+                                    const aAv = toNum(pick(acc, ['av_pct', 'pct_av']));
+                                    const aIdeal = toNum(pick(acc, ['ideal_pct', 'meta_ideal']));
+                                    const aRed = toNum(pick(acc, ['reducao_necessaria', 'ajuste_mensal']));
+
+                                    rowsHtml.push(`
+                                        <tr class="budget-detail-row" data-parent-idx="${idx}">
+                                            <td class="ps-4">${escapeHtml(aNome)}</td>
+                                            <td class="text-end">${fmtBRL(aOrc)}</td>
+                                            <td class="text-end">${fmtBRL(aReal)}</td>
+                                            <td class="text-end">${fmtBRL(aDesv)}</td>
+                                            <td class="text-end">${fmtPct(aDesvPct)}</td>
+                                            <td class="text-end">${fmtPct(aAting)}</td>
+                                            <td class="text-end">${fmtPct(aAv)}</td>
+                                            <td class="text-end">${fmtPct(aIdeal)}</td>
+                                            <td class="text-end">${aRed !== null && aRed > 0 ? fmtBRL(aRed) : '—'}</td>
+                                        </tr>
+                                    `);
+                                });
+                            }
+                        });
+                        tbody.innerHTML = rowsHtml.join('');
+
+                        tbody.querySelectorAll('.budget-group-row').forEach(row => {
+                            row.addEventListener('click', function () {
+                                const idx = this.getAttribute('data-group-idx');
+                                const children = tbody.querySelectorAll(`.budget-detail-row[data-parent-idx="${idx}"]`);
+                                if (children.length === 0) return;
+                                const expanded = this.classList.toggle('is-expanded');
+                                children.forEach(tr => tr.classList.toggle('is-visible', expanded));
+                            });
+                        });
+                    }
+                }
+
+                // Gráficos só são renderizados/atualizados quando a aba estiver visível
+                const budgetPane = document.getElementById('tabs-budget');
+                const isBudgetVisible = budgetPane && budgetPane.classList.contains('active');
+                if (!isBudgetVisible && !forceCharts) {
+                    budgetDirty = true;
+                    budgetRenderedPeriod = periodKey;
+                    return;
+                }
+
+                const { textColor, gridColor, tooltipTheme } = getThemeTokens(htmlTag.getAttribute('data-bs-theme') === 'dark');
+                const labels = groups.map(g => g.nome);
+                const serOrc = groups.map(g => g.orcado ?? 0);
+                const serReal = groups.map(g => g.realizado ?? 0);
+
+                const compEl = document.getElementById('chart-budget-comparativo');
+                if (compEl) {
+                    if (chartBudgetCompInstance) {
+                        chartBudgetCompInstance.updateOptions({ xaxis: { categories: labels } });
+                        chartBudgetCompInstance.updateSeries([
+                            { name: 'Orçado', data: serOrc },
+                            { name: 'Realizado', data: serReal }
+                        ]);
+                    } else {
+                        chartBudgetCompInstance = new ApexCharts(compEl, {
+                            chart: { type: 'bar', height: 300, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+                            series: [
+                                { name: 'Orçado', data: serOrc },
+                                { name: 'Realizado', data: serReal }
+                            ],
+                            xaxis: { categories: labels, labels: { style: { colors: textColor } } },
+                            yaxis: { labels: { style: { colors: textColor }, formatter: fmtBRLShort } },
+                            colors: ['#3b82f6', '#8b5cf6'],
+                            plotOptions: { bar: { columnWidth: '58%', borderRadius: 4 } },
+                            dataLabels: { enabled: false },
+                            grid: { borderColor: gridColor, strokeDashArray: 4 },
+                            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+                            tooltip: { theme: tooltipTheme, y: { formatter: fmtBRL } }
+                        });
+                        chartBudgetCompInstance.render();
+                    }
+                }
+
+                const groupsWithAv = groups.filter(g => g.avPct !== null || g.idealPct !== null);
+                const avEl = document.getElementById('chart-budget-av');
+                if (avEl) {
+                    const avLabels = groupsWithAv.map(g => g.nome);
+                    const avReal = groupsWithAv.map(g => g.avPct ?? 0);
+                    const avIdeal = groupsWithAv.map(g => g.idealPct ?? 0);
+
+                    if (chartBudgetAvInstance) {
+                        chartBudgetAvInstance.updateOptions({ xaxis: { categories: avLabels } });
+                        chartBudgetAvInstance.updateSeries([
+                            { name: '%AV Realizado', data: avReal },
+                            { name: 'Meta Ideal', data: avIdeal }
+                        ]);
+                    } else {
+                        chartBudgetAvInstance = new ApexCharts(avEl, {
+                            chart: { type: 'bar', height: 300, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+                            series: [
+                                { name: '%AV Realizado', data: avReal },
+                                { name: 'Meta Ideal', data: avIdeal }
+                            ],
+                            plotOptions: { bar: { horizontal: true, barHeight: '60%', borderRadius: 4 } },
+                            xaxis: { categories: avLabels, labels: { style: { colors: textColor }, formatter: (v) => fmtPct(v) } },
+                            yaxis: { labels: { style: { colors: textColor } } },
+                            colors: ['#f59e0b', '#10b981'],
+                            dataLabels: { enabled: false },
+                            grid: { borderColor: gridColor, strokeDashArray: 4 },
+                            legend: { show: true, position: 'bottom', labels: { colors: textColor } },
+                            tooltip: { theme: tooltipTheme, y: { formatter: (v) => fmtPct(v) } }
+                        });
+                        chartBudgetAvInstance.render();
+                    }
+                }
+
+                budgetDirty = false;
+                budgetRenderedPeriod = periodKey;
+            }
+
+            const budgetSelect = document.getElementById('budget-period-select');
+            if (budgetData && budgetSelect) {
+                const map = budgetData.periodos || budgetData.por_periodo || {};
+                const opcoes = Array.isArray(budgetData.opcoes_periodos) && budgetData.opcoes_periodos.length > 0
+                    ? budgetData.opcoes_periodos
+                    : Object.keys(map);
+
+                budgetSelect.innerHTML = opcoes.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+                const defaultPeriod = opcoes.includes('TOTAL') ? 'TOTAL' : (opcoes.includes('ACUMULADO') ? 'ACUMULADO' : opcoes[0]);
+                if (defaultPeriod) {
+                    budgetSelect.value = defaultPeriod;
+                    renderBudgetView(defaultPeriod, false);
+                }
+
+                budgetSelect.addEventListener('change', function () {
+                    renderBudgetView(this.value, true);
+                });
+            }
+
+            const btnExpandAll = document.getElementById('btn-budget-expand-all');
+            if (btnExpandAll) {
+                btnExpandAll.addEventListener('click', () => {
+                    document.querySelectorAll('#budget-table-body .budget-group-row').forEach(r => r.classList.add('is-expanded'));
+                    document.querySelectorAll('#budget-table-body .budget-detail-row').forEach(r => r.classList.add('is-visible'));
+                });
+            }
+            const btnCollapseAll = document.getElementById('btn-budget-collapse-all');
+            if (btnCollapseAll) {
+                btnCollapseAll.addEventListener('click', () => {
+                    document.querySelectorAll('#budget-table-body .budget-group-row').forEach(r => r.classList.remove('is-expanded'));
+                    document.querySelectorAll('#budget-table-body .budget-detail-row').forEach(r => r.classList.remove('is-visible'));
+                });
+            }
+
+            // 6. Controle manual e isolado das abas
+            const navLinks = document.querySelectorAll('.nav-vertical .nav-link');
+            const tabPanes = document.querySelectorAll('.tab-content > .tab-pane');
+
+            tabPanes.forEach(pane => {
+                if (!pane.classList.contains('active') && !pane.classList.contains('show')) {
+                    pane.style.display = 'none';
+                } else {
+                    pane.style.display = 'block';
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    const targetId = this.getAttribute('href');
+                    if (!targetId || !targetId.startsWith('#')) return;
+
+                    e.preventDefault();
+
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+
+                    tabPanes.forEach(pane => {
+                        pane.classList.remove('active', 'show');
+                        pane.style.display = 'none';
+                    });
+
+                    const targetPane = document.querySelector(targetId);
+                    if (targetPane) {
+                        targetPane.style.display = 'block';
+                        targetPane.classList.add('active', 'show');
+
+                        if (targetId === '#tabs-budget' && budgetData && budgetDirty && budgetRenderedPeriod) {
+                            renderBudgetView(budgetRenderedPeriod, true);
+                        }
+                        window.dispatchEvent(new Event('resize'));
+                    }
+                });
+            });
         });
-        chartBarInstance.render();
-    }
-});
     </script>
 </body>
 </html>

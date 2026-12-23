@@ -1,7 +1,261 @@
 from flask import Flask, render_template, request
 import pandas as pd
+import openpyxl
+import io
+import math
+import datetime
 
 app = Flask(__name__)
+
+def _safe_float(v, default=0.0):
+    if v is None:
+        return default
+    if isinstance(v, (int, float)):
+        if math.isnan(v) or math.isinf(v):
+            return default
+        return float(v)
+    if isinstance(v, str):
+        s = v.strip().replace('R$', '').replace(' ', '')
+        if not s:
+            return default
+        has_pct = '%' in s
+        s = s.replace('%', '')
+        if ',' in s and '.' in s:
+            s = s.replace('.', '').replace(',', '.')
+        elif ',' in s:
+            s = s.replace(',', '.')
+        try:
+            f = float(s)
+            if math.isnan(f) or math.isinf(f):
+                return default
+            return f / 100.0 if has_pct else f
+        except ValueError:
+            return default
+    return default
+
+def _encontrar_aba_budget(sheet_names):
+    for sn in sheet_names:
+        low = sn.lower()
+        if 'budget' in low or 'orçam' in low or 'orcam' in low:
+            return sn
+    return None
+
+def gerar_budget_automatico(df_dre, meses_presentes, meses_map):
+    num_meses = len(meses_presentes) if meses_presentes else 1
+    cat_config = [
+        ('Income', 'Receitas', 'receita', 1.00),
+        ('Tax', '1. TAXES', 'despesa', -0.08),
+        ('COGS', '2. COGS', 'despesa', -0.37),
+        ('SG&A', '3. SG&A', 'despesa', -0.40),
+        ('Investments', '4. Investments', 'despesa', -0.02),
+        ('Financial', '5. Despesas Financeiras', 'despesa', -0.03),
+    ]
+
+    df_b = df_dre.copy()
+    if 'Serviço' not in df_b.columns:
+        df_b['Serviço'] = df_b['Categoria']
+    df_b['Serviço'] = df_b['Serviço'].fillna('Outros').astype(str)
+    df_b['Categoria_Norm'] = df_b['Categoria'].astype(str).str.strip()
+    df_b.loc[
+        df_b['Categoria_Norm'].str.lower().isin([
+            'despesas financeiras', 'financeiro', 'financial expenses',
+            'juros', 'mdr', 'taxas financeiras'
+        ]),
+        'Categoria_Norm'
+    ] = 'Financial'
+
+    grupos = []
+    totais_mensais = {m: {'receita': 0.0, 'despesa': 0.0, 'lucro': 0.0} for m in meses_presentes}
+
+    for cat_key, cat_label, tipo, ideal_pct in cat_config:
+        df_cat = df_b[df_b['Categoria_Norm'] == cat_key]
+        itens = []
+        if not df_cat.empty:
+            piv = pd.pivot_table(df_cat, values='Valor', index='Serviço', columns='Mes', aggfunc='sum', fill_value=0.0)
+            piv = piv.reindex(columns=meses_presentes, fill_value=0.0)
+            piv['_mag'] = piv.abs().sum(axis=1)
+            piv = piv.sort_values('_mag', ascending=False).drop(columns=['_mag'])
+
+            for servico, row in piv.iterrows():
+                mensal = {m: round(float(row[m]), 2) for m in meses_presentes}
+                acum = round(sum(mensal.values()), 2)
+                media = round(acum / num_meses, 2)
+                prev_base = round(media * 1.15, 2) if tipo == 'receita' else media
+                itens.append({
+                    'nome': servico,
+                    'media_mensal': media,
+                    'acumulado': acum,
+                    'mensal': mensal,
+                    'previsto_padrao': prev_base
+                })
+                for m in meses_presentes:
+                    if tipo == 'receita':
+                        totais_mensais[m]['receita'] += mensal[m]
+                    else:
+                        totais_mensais[m]['despesa'] += mensal[m]
+
+        grupos.append({
+            'key': cat_key,
+            'label': cat_label,
+            'tipo': tipo,
+            'ideal_pct': ideal_pct,
+            'tem_dados': len(itens) > 0,
+            'itens': itens
+        })
+
+    for m in meses_presentes:
+        totais_mensais[m]['receita'] = round(totais_mensais[m]['receita'], 2)
+        totais_mensais[m]['despesa'] = round(totais_mensais[m]['despesa'], 2)
+        totais_mensais[m]['lucro'] = round(totais_mensais[m]['receita'] + totais_mensais[m]['despesa'], 2)
+
+    ultima_data = df_b['Data'].max()
+    ult_ano = int(ultima_data.year) if pd.notna(ultima_data) else datetime.date.today().year
+    ult_mes = int(ultima_data.month) if pd.notna(ultima_data) else 1
+    meses_proj = []
+    a, m_num = ult_ano, ult_mes
+    for _ in range(6):
+        m_num += 1
+        if m_num > 12:
+            m_num = 1
+            a += 1
+        meses_proj.append(f"{meses_map[m_num]}/{str(a)[-2:]}")
+
+    return {
+        'modo': 'automatico',
+        'titulo': 'Planejamento Orçamentário & Simulador FP&A',
+        'meses_disponiveis': list(meses_presentes),
+        'ultimo_mes': meses_presentes[-1] if meses_presentes else '',
+        'meses_projecao': meses_proj,
+        'meta_crescimento_default': 15.0,
+        'grupos': grupos,
+        'totais_mensais': totais_mensais,
+        'importado': None,
+        'aviso_importacao': None
+    }
+
+def processar_budget_importado(file_bytes, preferred_sheet=None):
+    wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True)
+    sheet_name = preferred_sheet or _encontrar_aba_budget(wb.sheetnames) or wb.sheetnames[0]
+    ws = wb[sheet_name]
+
+    header_row = None
+    for r in range(1, min(15, ws.max_row + 1)):
+        b_val = str(ws.cell(r, 2).value or '').strip().lower()
+        if 'dre' in b_val or 'receita' in b_val:
+            header_row = r
+            break
+    if header_row is None:
+        return None
+
+    meses_abrev = {1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun',
+                   7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov', 12: 'Dez'}
+    meses_cols = []
+    for c in range(3, min(ws.max_column + 1, 30)):
+        val = ws.cell(header_row, c).value
+        if isinstance(val, (datetime.datetime, datetime.date)):
+            label = f"{meses_abrev.get(val.month, val.month)}/{str(val.year)[-2:]}"
+            meses_cols.append({'label': label, 'col_p': c, 'col_r': c + 1})
+    if not meses_cols:
+        return None
+
+    col_map = {'total_p': None, 'total_r': None, 'av': None, 'ideal': None, 'dif': None, 'ajust': None, 'delta': None}
+    for r in range(1, min(25, ws.max_row + 1)):
+        for c in range(1, ws.max_column + 1):
+            txt = str(ws.cell(r, c).value or '').strip().lower()
+            if txt == 'total p' and not col_map['total_p']:
+                col_map['total_p'] = c
+            elif txt == 'total r' and not col_map['total_r']:
+                col_map['total_r'] = c
+            elif txt == '%av' and not col_map['av']:
+                col_map['av'] = c
+            elif txt == 'ideal' and not col_map['ideal']:
+                col_map['ideal'] = c
+            elif txt in ('dif.', 'dif') and not col_map['dif']:
+                col_map['dif'] = c
+            elif 'ajustado' in txt and not col_map['ajust']:
+                col_map['ajust'] = c
+            elif txt in ('+ / -', '+/-') and not col_map['delta']:
+                col_map['delta'] = c
+
+    kpis_imp = []
+    for r in range(header_row + 2, min(header_row + 15, ws.max_row + 1)):
+        k_nome = ws.cell(r, 13).value
+        if k_nome and str(k_nome).strip():
+            raw_p = ws.cell(r, 16).value
+            raw_v = ws.cell(r, 17).value
+            p_val = _safe_float(raw_p, None) if raw_p is not None else None
+            v_val = _safe_float(raw_v, None) if raw_v is not None else None
+            kpis_imp.append({
+                'label': str(k_nome).strip(),
+                'pct': round(p_val * 100, 2) if p_val is not None else None,
+                'valor': round(v_val, 2) if v_val is not None else None
+            })
+
+    despesas_row_start = None
+    for r in range(header_row + 1, ws.max_row + 1):
+        v = str(ws.cell(r, 2).value or '').strip().lower()
+        if v == 'despesas':
+            despesas_row_start = r
+            break
+
+    linhas = []
+    for r in range(header_row + 1, ws.max_row + 1):
+        nome = ws.cell(r, 2).value
+        if nome is None or str(nome).strip() == '':
+            continue
+        nome_s = str(nome).strip()
+        if nome_s.lower().startswith('comentários') or nome_s.lower().startswith('comentarios'):
+            break
+
+        is_pct_row = '%' in nome_s and 'atingido' in nome_s.lower()
+        is_grupo = (
+            nome_s.lower().startswith('receitas') or
+            nome_s.lower() == 'despesas' or
+            nome_s.lower() == 'lucro' or
+            any(nome_s.startswith(p) for p in ('1. TAXES', '2. COGS', '3. SG&A', '4. Invest', '5. Despesas'))
+        )
+        em_bloco_despesas = (despesas_row_start is not None and r >= despesas_row_start)
+
+        valores_meses = []
+        for mc in meses_cols:
+            p = _safe_float(ws.cell(r, mc['col_p']).value, 0.0)
+            rl = _safe_float(ws.cell(r, mc['col_r']).value, 0.0) if not is_pct_row else None
+            var_pct = ((rl / p - 1) * 100) if (not is_pct_row and rl is not None and p != 0) else None
+            valores_meses.append({
+                'prev': round(p * 100, 1) if is_pct_row else round(p, 2),
+                'real': round(rl, 2) if rl is not None else None,
+                'var_pct': round(var_pct, 1) if var_pct is not None else None
+            })
+
+        tp = _safe_float(ws.cell(r, col_map['total_p']).value, 0.0) if col_map['total_p'] else 0.0
+        tr = _safe_float(ws.cell(r, col_map['total_r']).value, 0.0) if (col_map['total_r'] and not is_pct_row) else None
+        raw_av = ws.cell(r, col_map['av']).value if (col_map['av'] and not is_pct_row) else None
+        raw_ideal = ws.cell(r, col_map['ideal']).value if (col_map['ideal'] and em_bloco_despesas) else None
+        raw_dif = ws.cell(r, col_map['dif']).value if (col_map['dif'] and em_bloco_despesas) else None
+        raw_ajust = ws.cell(r, col_map['ajust']).value if (col_map['ajust'] and em_bloco_despesas) else None
+        raw_delta = ws.cell(r, col_map['delta']).value if (col_map['delta'] and em_bloco_despesas) else None
+
+        linhas.append({
+            'nome': nome_s,
+            'is_pct_row': is_pct_row,
+            'is_grupo': is_grupo,
+            'meses': valores_meses,
+            'total_p': round(tp * 100, 1) if is_pct_row else round(tp, 2),
+            'total_r': round(tr, 2) if tr is not None else None,
+            'av_pct': round(_safe_float(raw_av, 0.0) * 100, 1) if raw_av is not None else None,
+            'ideal_pct': round(_safe_float(raw_ideal, 0.0) * 100, 1) if raw_ideal is not None else None,
+            'dif_pct': round(_safe_float(raw_dif, 0.0) * 100, 1) if raw_dif is not None else None,
+            'gasto_ajust': round(_safe_float(raw_ajust, 0.0), 2) if raw_ajust is not None else None,
+            'delta_val': round(_safe_float(raw_delta, 0.0), 2) if raw_delta is not None else None
+        })
+
+    return {
+        'aba': sheet_name,
+        'titulo': str(ws.cell(2, 2).value or sheet_name).strip(),
+        'meses_headers': [mc['label'] for mc in meses_cols],
+        'linhas': linhas,
+        'kpis': kpis_imp
+    }
 
 def gerar_insights_cfo(kpis, dre_dict):
     insights = []
@@ -55,26 +309,29 @@ def gerar_insights_cfo(kpis, dre_dict):
 
     return insights
 
-def processar_dados_transacionais(file):
+def processar_dados_transacionais(file, budget_file=None):
     meses_map = {1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun', 
                  7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov', 12: 'Dez'}
+
+    file_bytes = file.read()
+    xls = pd.ExcelFile(io.BytesIO(file_bytes))
     
-    df_dre = pd.read_excel(file, sheet_name='DRE')
-    df_fc = pd.read_excel(file, sheet_name='Fluxo_Caixa')
+    df_dre = pd.read_excel(io.BytesIO(file_bytes), sheet_name='DRE')
+    df_fc = pd.read_excel(io.BytesIO(file_bytes), sheet_name='Fluxo_Caixa')
     
     try:
-        df_setores = pd.read_excel(file, sheet_name='Setores_Servicos')
-    except:
+        df_setores = pd.read_excel(io.BytesIO(file_bytes), sheet_name='Setores_Servicos')
+    except Exception:
         df_setores = None
 
     try:
-        df_comercial = pd.read_excel(file, sheet_name='Comercial_SaaS')
-    except:
+        df_comercial = pd.read_excel(io.BytesIO(file_bytes), sheet_name='Comercial_SaaS')
+    except Exception:
         df_comercial = None
 
     try:
-        df_vets = pd.read_excel(file, sheet_name='Produtividade_Vets')
-    except:
+        df_vets = pd.read_excel(io.BytesIO(file_bytes), sheet_name='Produtividade_Vets')
+    except Exception:
         df_vets = None
 
     # --- DRE ---
@@ -169,6 +426,30 @@ def processar_dados_transacionais(file):
         'SALDO FINAL': saldos_finais + [saldos_finais[-1] if saldos_finais else 0]
     }
 
+    # --- BUDGET PLANNING ---
+    budget_data = gerar_budget_automatico(df_dre, list(meses_presentes), meses_map)
+    budget_importado = None
+    try:
+        if budget_file is not None and getattr(budget_file, 'filename', ''):
+            budget_bytes = budget_file.read()
+            if budget_bytes:
+                budget_importado = processar_budget_importado(budget_bytes)
+                if not budget_importado:
+                    budget_data['aviso_importacao'] = (
+                        'A planilha de Budget opcional não está no formato matricial esperado '
+                        '(coluna B com "DRE Projetado", meses Previsto/Realizado). Exibindo o simulador automático.'
+                    )
+        else:
+            aba_budget = _encontrar_aba_budget(xls.sheet_names)
+            if aba_budget:
+                budget_importado = processar_budget_importado(file_bytes, preferred_sheet=aba_budget)
+    except Exception as eb:
+        budget_data['aviso_importacao'] = f'Não foi possível ler a planilha de Budget opcional ({eb}). Exibindo o simulador automático.'
+
+    if budget_importado:
+        budget_data['modo'] = 'importado'
+        budget_data['importado'] = budget_importado
+
     # --- KPIs ---
     kpi_receita = sum(receita_liquida)
     kpi_ebitda = sum(ebitda)
@@ -190,7 +471,7 @@ def processar_dados_transacionais(file):
     if len(receitas_mensais_validas) >= 2 and receitas_mensais_validas[0] > 0:
         primeiro_valor = receitas_mensais_validas[0]
         ultimo_valor = receitas_mensais_validas[-1]
-        anos_decorridos = num_meses / 12 if num_meses >= 12 else (num_meses / 12)
+        anos_decorridos = num_meses / 12
         if anos_decorridos > 0:
             kpi_cagr = (((ultimo_valor / primeiro_valor) ** (1 / max(anos_decorridos, 0.25))) - 1) * 100
         else:
@@ -242,12 +523,9 @@ def processar_dados_transacionais(file):
         setores_group['Percentual_CSS'] = setores_group['Percentual'].apply(lambda x: f"{x:.1f}".replace(',', '.'))
         
         valores_mensais_lista = []
-        
-        # Identifica dinamicamente se a coluna de tempo se chama 'Data', 'Mês' ou 'Mes'
         col_tempo = 'Data' if 'Data' in df_setores.columns else ('Mês' if 'Mês' in df_setores.columns else 'Mes' if 'Mes' in df_setores.columns else None)
         
         if col_tempo:
-            # Converte a coluna para datetime e extrai 'Jan', 'Fev', etc. perfeitamente alinhado com a DRE
             df_setores[col_tempo] = pd.to_datetime(df_setores[col_tempo])
             df_setores['Mes_Nome'] = df_setores[col_tempo].dt.month.map(meses_map)
             
@@ -262,7 +540,6 @@ def processar_dados_transacionais(file):
                         valores_setor.append(val)
                 valores_mensais_lista.append(valores_setor)
         else:
-            # Fallback seguro caso a coluna não exista
             for _ in range(len(setores_group)):
                 valores_mensais_lista.append([0.0] * len(colunas_meses_com_acumulado))
                 
@@ -276,14 +553,11 @@ def processar_dados_transacionais(file):
     vets_resumo = []
     vets_mensal = []
     if df_vets is not None and not df_vets.empty:
-        # Fechamento Acumulado (Tabela 2)
         vets_group = df_vets.groupby('Veterinario')[['Meta_Faturamento', 'Realizado', 'Comissao']].sum().reset_index()
         vets_group['Custo_Pct'] = (vets_group['Comissao'] / vets_group['Realizado'] * 100).fillna(0)
         vets_resumo = vets_group.sort_values(by='Realizado', ascending=False).to_dict(orient='records')
 
-        # Visão Mensal (Tabela 1)
         if 'Mês' in df_vets.columns:
-            # Converte '2026-01' para datetime e extrai 'Jan'
             df_vets['Mês'] = pd.to_datetime(df_vets['Mês'])
             df_vets['Mes_Nome'] = df_vets['Mês'].dt.month.map(meses_map)
             
@@ -306,7 +580,6 @@ def processar_dados_transacionais(file):
                     'Realizados_Mes': realizados_m
                 })
         else:
-            # Fallback seguro
             for vet_nome, grupo_v in df_vets.groupby('Veterinario'):
                 vets_mensal.append({
                     'Veterinario': vet_nome,
@@ -319,6 +592,7 @@ def processar_dados_transacionais(file):
         'meses_originais': list(meses_presentes),
         'dre': dre_dict,
         'fc': fc_dict,
+        'budget': budget_data,
         'kpis': kpis_dict,
         'insights': insights_list,
         'setores': setores_resumo,
@@ -337,9 +611,10 @@ def home():
     
     if request.method == 'POST':
         file = request.files.get('arquivo_dados')
+        budget_file = request.files.get('arquivo_budget')
         if file and file.filename != '':
             try:
-                resultados = processar_dados_transacionais(file)
+                resultados = processar_dados_transacionais(file, budget_file=budget_file)
             except Exception as e:
                 erro = f"Erro ao processar arquivo: Verifique se as abas ('DRE', 'Fluxo_Caixa') estão corretas. Detalhe: {e}"
         else:
